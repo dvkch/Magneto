@@ -47,16 +47,12 @@ class NavigationController: UINavigationController {
         navigationBar.standardAppearance = appearance
         navigationBar.scrollEdgeAppearance = appearance
         navigationBar.compactAppearance = appearance
-        if #available(iOS 15.0, *) {
-            navigationBar.compactScrollEdgeAppearance = appearance
-        }
+        navigationBar.compactScrollEdgeAppearance = appearance
 
         navigationBar.tintColor = .normalTextOnTint
         navigationBar.prefersLargeTitles = true
         #if targetEnvironment(macCatalyst)
-        if #available(macCatalyst 16.0, *) {
-            navigationBar.preferredBehavioralStyle = .pad
-        }
+        navigationBar.preferredBehavioralStyle = .pad
         #endif
 
         navigationBar.sizeToFit()

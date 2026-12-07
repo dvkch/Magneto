@@ -84,13 +84,13 @@ class ClientCell: UITableViewCell {
                 nameLabel.text = client.name
                 hostLabel.text = client.host
             } else {
-                nameLabel.text = L10n.Clients.Addcustom.line1
-                hostLabel.text = L10n.Clients.Addcustom.line2
+                nameLabel.text = S(.clientsAddcustomLine1)
+                hostLabel.text = S(.clientsAddcustomLine2)
             }
             showDisclosureIndicator(index: index)
 
         case .newClient:
-            nameLabel.text = L10n.Clients.Count.add
+            nameLabel.text = S(.clientsCountAdd)
             hostLabel.text = nil
 
             let imageView = UIImageView(image: .icon(.network))
@@ -101,8 +101,8 @@ class ClientCell: UITableViewCell {
             accessoryView = imageView
 
         case .openURL:
-            nameLabel.text = L10n.Clients.Openurl.line1
-            hostLabel.text = L10n.Clients.Openurl.line2
+            nameLabel.text = S(.clientsOpenurlLine1)
+            hostLabel.text = S(.clientsOpenurlLine2)
             accessoryView = nil
         }
 

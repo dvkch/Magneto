@@ -12,7 +12,7 @@ import Alamofire
 
 // https://trac.transmissionbt.com/browser/trunk/extras/rpc-spec.txt
 // https://github.com/transmission/transmission/blob/1.70/doc/rpc-spec.txt
-class TransmissionAPI: NSObject {
+final class TransmissionAPI: NSObject {
 
     // MARK: Init
     static let shared = TransmissionAPI()

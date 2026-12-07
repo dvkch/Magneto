@@ -19,13 +19,13 @@ class MainVC: ViewController {
         navigationItem.largeTitleDisplayMode = .always
         navigationItem.rightBarButtonItems = [searchAPIButtonItem]
 
-        searchAPIButtonItem.title = L10n.searchApi
+        searchAPIButtonItem.title = S(.searchApi)
 
         resultsVC.delegate = self
         resultsVC.searchController = searchController
         searchController.searchResultsUpdater = resultsVC
         searchController.searchBar.delegate = resultsVC
-        searchController.searchBar.placeholder = L10n.Placeholder.search
+        searchController.searchBar.placeholder = S(.placeholderSearch)
         searchController.searchBar.keyboardType = .default
         searchController.searchBar.searchTextField.backgroundColor = .fieldBackground
         searchController.searchBar.searchTextField.layer.cornerRadius = 5
@@ -35,12 +35,10 @@ class MainVC: ViewController {
         searchController.hidesNavigationBarDuringPresentation = false
         navigationItem.searchController = searchController
         navigationItem.hidesSearchBarWhenScrolling = false
-        if #available(iOS 16.0, *) {
-            navigationItem.preferredSearchBarPlacement = .stacked
-        }
+        navigationItem.preferredSearchBarPlacement = .stacked
 
         dataSource = .init(
-            tableView: tableView, sectionTitle: L10n.Clients.Section.clients,
+            tableView: tableView, sectionTitle: S(.clientsSectionClients),
             showAdd: true, showMagnet: false
         )
         tableView.separatorStyle = .singleLine // force their appearance on catalyst
@@ -51,7 +49,7 @@ class MainVC: ViewController {
         tableView.tableFooterView = UIView()
 
         helpButton.clipsToBounds = true
-        helpButton.accessibilityLabel = L10n.Alert.Help.title
+        helpButton.accessibilityLabel = S(.alertHelpTitle)
         helpButton.backgroundColor = .tint
         helpButton.setBackgroundColor(.altText, for: .highlighted)
         helpButton.tintColor = .normalTextOnTint
@@ -92,17 +90,17 @@ class MainVC: ViewController {
             action.state = Preferences.shared.searchAPI == kind ? .on : .off
             return action
         }
-        searchAPIButtonItem.menu = UIMenu(title: L10n.searchApi, children: apis)
+        searchAPIButtonItem.menu = UIMenu(title: S(.searchApi), children: apis)
         searchAPIButtonItem.image = .icon(Preferences.shared.searchAPI.icon)
     }
 
     @IBAction private func helpButtonTap() {
         let alert = UIAlertController(
-            title: L10n.Alert.Help.title,
-            message: L10n.Alert.Help.message,
+            title: S(.alertHelpTitle),
+            message: S(.alertHelpMessage),
             preferredStyle: .actionSheet
         )
-        alert.addAction(title: L10n.Action.close, style: .cancel, handler: nil)
+        alert.addAction(title: S(.actionClose), style: .cancel, handler: nil)
         alert.popoverPresentationController?.sourceView = helpButton
         alert.popoverPresentationController?.sourceRect = helpButton.bounds
         present(alert, animated: true, completion: nil)
@@ -115,25 +113,25 @@ class MainVC: ViewController {
             .delay(.milliseconds(200))
             .onSuccess { (count) in
                 if count > 0 {
-                    UIAlertController.show(title: L10n.Torrent.Removed.quantity(count), close: L10n.Action.close, in: self)
+                    UIAlertController.show(title: S(.torrentRemoved, count), close: S(.actionClose), in: self)
                 }
             }
             .onFailure { error in
-                UIAlertController.show(for: error, close: L10n.Action.close, in: self)
+                UIAlertController.show(for: error, close: S(.actionClose), in: self)
             }
     }
 
     fileprivate func removeClient(_ client: Client, confirmed: Bool, sender: UIView?) {
         if !confirmed {
             let alert = UIAlertController(
-                title: L10n.Alert.Client.Delete.title,
-                message: L10n.Alert.Client.Delete.message(client.name),
+                title: S(.alertClientDeleteTitle),
+                message: S(.alertClientDeleteMessage(client.name)),
                 preferredStyle: .alert
             )
-            alert.addAction(title: L10n.Action.delete, style: .destructive) { _ in
+            alert.addAction(title: S(.actionDelete), style: .destructive) { _ in
                 self.removeClient(client, confirmed: true, sender: sender)
             }
-            alert.addAction(title: L10n.Action.cancel, style: .cancel, handler: nil)
+            alert.addAction(title: S(.actionCancel), style: .cancel, handler: nil)
             alert.popoverPresentationController?.sourceView = sender
             alert.popoverPresentationController?.sourceRect = sender?.bounds ?? .zero
             present(alert, animated: true)
@@ -190,14 +188,14 @@ extension MainVC : UITableViewDelegate {
         let item = dataSource.itemIdentifier(for: indexPath) ?? .newClient
         guard let client = item.client else { return [] }
 
-        let removeFinishedAction = Action(title: L10n.Action.removefinished, icon: .empty, color: .cellBackgroundAlt) { [weak self] in
+        let removeFinishedAction = Action(title: S(.actionRemovefinished), icon: .empty, color: .cellBackgroundAlt) { [weak self] in
             self?.removeFinished(in: client)
         }
-        let editAction = Action(title: L10n.Action.edit, icon: .edit, color: .tint) { [weak self] in
+        let editAction = Action(title: S(.actionEdit), icon: .edit, color: .tint) { [weak self] in
             let vc = EditClientVC(client: client)
             self?.present(NavigationController(rootViewController: vc), animated: true)
         }
-        let deleteAction = Action(title: L10n.Action.delete, icon: .delete, color: .leechers, destructive: true) { [weak self] in
+        let deleteAction = Action(title: S(.actionDelete), icon: .delete, color: .leechers, destructive: true) { [weak self] in
             self?.removeClient(client, confirmed: false, sender: self?.tableView.cellForRow(at: indexPath))
         }
         return [removeFinishedAction, editAction, deleteAction]

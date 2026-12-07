@@ -88,8 +88,8 @@ class ResultsVC: ViewController {
 
             case .failure(let error):
                 UIAlertController.show(
-                    for: error, title: L10n.Error.Title.cannotLoadResults,
-                    close: L10n.Action.close, in: self
+                    for: error, title: S(.errorTitleCannotLoadResults),
+                    close: S(.actionClose), in: self
                 )
             }
         }
@@ -120,7 +120,7 @@ class ResultsVC: ViewController {
         result.pageURL()
             .andThen { _ in HUDAlertController.dismiss(hud, animated: false) }
             .onFailure { (error) in
-                UIAlertController.show(for: error, close: L10n.Action.close, in: self)
+                UIAlertController.show(for: error, close: S(.actionClose), in: self)
             }
             .onSuccess { (pageURL) in
                 let vc = UIActivityViewController(activityItems: [pageURL], applicationActivities: nil)
@@ -144,7 +144,7 @@ class ResultsVC: ViewController {
         result.pageURL()
             .andThen { _ in HUDAlertController.dismiss(hud, animated: false) }
             .onFailure { (error) in
-                UIAlertController.show(for: error, close: L10n.Action.close, in: self)
+                UIAlertController.show(for: error, close: S(.actionClose), in: self)
             }
             .onSuccess { (pageURL) in
                 DispatchQueue.main.async {
@@ -172,10 +172,8 @@ extension ResultsVC : UISearchBarDelegate {
         let input = searchBar.text
 
         #if targetEnvironment(macCatalyst)
-        if #available(macCatalyst 16.0, *) {
-            searchController.searchSuggestions = Preferences.shared.prevSearches(matching: input)
-                .map { UISearchSuggestionItem(localizedSuggestion: $0) }
-        }
+        searchController.searchSuggestions = Preferences.shared.prevSearches(matching: input)
+            .map { UISearchSuggestionItem(localizedSuggestion: $0) }
         #else
         if suggestionsVC == nil && SuggestionsVC.shouldPresentPopover(for: input) {
             suggestionsVC = SuggestionsVC.present(under: searchBar, in: self)
@@ -207,7 +205,7 @@ extension ResultsVC : UISearchBarDelegate {
     }
 
     func searchBar(_ searchBar: UISearchBar, shouldChangeTextIn range: NSRange, replacementText text: String) -> Bool {
-        if #available(iOS 16.0, *), let selectedSuggestion = searchController.selectedSuggestion {
+        if let selectedSuggestion = searchController.selectedSuggestion {
             // search bar button was "clicked" by pressing Enter on a selected suggestion
             // we do this manually because on Catalyst pressing Enter on a suggestion triggers
             // searchBarSearchButtonClicked, but never tells that the suggestion is highlighted...
@@ -249,7 +247,7 @@ extension ResultsVC: ResultCellDelegate {
     }
 
     func resultCell(_ resultCell: ResultCell, encounteredError error: AppError) {
-        UIAlertController.show(for: error, close: L10n.Action.close, in: self)
+        UIAlertController.show(for: error, close: S(.actionClose), in: self)
     }
 }
 
@@ -276,11 +274,11 @@ extension ResultsVC: UITableViewDelegate {
 
     private func actionsForRow(at indexPath: IndexPath) -> [Action] {
         guard let result = dataSource.itemIdentifier(for: indexPath)?.result else { return [] }
-        let shareAction = Action(title: L10n.Action.sharelink, icon: .share, color: .cellBackgroundAlt) { [weak self] in
+        let shareAction = Action(title: S(.actionSharelink), icon: .share, color: .cellBackgroundAlt) { [weak self] in
             guard let cell = self?.tableView.cellForRow(at: indexPath) else { return }
             self?.shareResult(result, from: cell)
         }
-        let openAction = Action(title: L10n.Action.open, icon: .openWeb, color: .tint) { [weak self] in
+        let openAction = Action(title: S(.actionOpen), icon: .openWeb, color: .tint) { [weak self] in
             self?.openResultInSafari(result)
         }
         return [openAction, shareAction]

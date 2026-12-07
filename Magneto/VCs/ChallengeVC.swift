@@ -25,11 +25,11 @@ class ChallengeVC: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        navigationItem.title = L10n.Webkit.title
+        navigationItem.title = S(.webkitTitle)
         navigationItem.largeTitleDisplayMode = .always
         navigationItem.rightBarButtonItems = [
-            UIBarButtonItem(title: L10n.Webkit.finish, style: .done, target: self, action: #selector(finishButtonTap)),
-            UIBarButtonItem(title: L10n.Webkit.cancel, style: .done, target: self, action: #selector(cancelButtonTap)),
+            UIBarButtonItem(title: S(.webkitFinish), style: .prominent, target: self, action: #selector(finishButtonTap)),
+            UIBarButtonItem(title: S(.webkitCancel), style: .prominent, target: self, action: #selector(cancelButtonTap)),
         ]
         navigationItem.rightBarButtonItems?[0].tintColor = .normalTextOnTint
         navigationItem.rightBarButtonItems?[1].tintColor = .altTextOnTint

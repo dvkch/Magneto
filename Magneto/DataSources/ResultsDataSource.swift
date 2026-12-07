@@ -12,7 +12,7 @@ class ResultsDataSource: UITableViewDiffableDataSource<Int, IdentifiableResult> 
 
     // MARK: Init
     init(tableView: UITableView, cellDelegate: ResultCellDelegate) {
-        weak var wCellDelegate = cellDelegate
+        weak let wCellDelegate = cellDelegate
         weak var wSelf: ResultsDataSource? = nil
 
         super.init(tableView: tableView) { tableView, indexPath, itemIdentifier in
@@ -63,6 +63,6 @@ class ResultsDataSource: UITableViewDiffableDataSource<Int, IdentifiableResult> 
         guard section == 0 else { return nil }
 
         guard let searchResults = pages.first else { return nil }
-        return searchResults.isEmpty ? L10n.Clients.Section.noresults : L10n.Clients.Section.results
+        return searchResults.isEmpty ? S(.clientsSectionNoresults) : S(.clientsSectionResults)
     }
 }

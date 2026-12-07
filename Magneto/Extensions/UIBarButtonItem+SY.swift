@@ -18,13 +18,13 @@ extension UIBarButtonItem {
     static func loader(color: UIColor) -> UIBarButtonItem {
         let spinner = UIActivityIndicatorView(style: .medium)
         spinner.color = color
-        spinner.accessibilityLabel = L10n.Torrent.loading
+        spinner.accessibilityLabel = S(.torrentLoading)
         return UIBarButtonItem(customView: spinner)
     }
 
     static func close(target: Any, action: Selector) -> UIBarButtonItem {
         let button = UIButton(type: .system)
-        button.accessibilityLabel = L10n.Action.close
+        button.accessibilityLabel = S(.actionClose)
         button.backgroundColor = .normalText.withAlphaComponent(0.1)
         button.setImage(.icon(.close, variant: nil), for: .normal)
         button.tintColor = .altText
@@ -38,7 +38,7 @@ extension UIBarButtonItem {
 
     static func save(target: Any, action: Selector) -> UIBarButtonItem {
         let button = UIBarButtonItem(image: .icon(.checkmark), style: .plain, target: target, action: action)
-        button.title = L10n.Action.save
+        button.title = S(.actionSave)
         return button
     }
 }

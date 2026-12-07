@@ -14,9 +14,9 @@ extension Client {
 
         func message(for field: FormField) -> String {
             switch self {
-            case .missing:                      return L10n.Error.Form.missing(field.name)
-            case .invalid:                      return L10n.Error.Form.invalid(field.name)
-            case .missingIfHas(let otherField): return L10n.Error.Form.missingIfHas(field.name, otherField.name)
+            case .missing:                      return S(.errorFormMissing(field.name))
+            case .invalid:                      return S(.errorFormInvalid(field.name))
+            case .missingIfHas(let otherField): return S(.errorFormMissingIfHas(field.name, otherField.name))
             }
         }
     }
@@ -42,23 +42,23 @@ extension Client {
 
         var name: String {
             switch self {
-            case .name:     return L10n.Client.name
-            case .host:     return L10n.Client.host
-            case .port:     return L10n.Client.port
-            case .label:    return L10n.Client.label
-            case .username: return L10n.Client.username
-            case .password: return L10n.Client.password
+            case .name:     return S(.clientName)
+            case .host:     return S(.clientHost)
+            case .port:     return S(.clientPort)
+            case .label:    return S(.clientLabel)
+            case .username: return S(.clientUsername)
+            case .password: return S(.clientPassword)
             }
         }
 
         var placeholder: String {
             switch self {
-            case .name:     return L10n.Client.Name.placeholder
-            case .host:     return L10n.Client.Host.placeholder
-            case .port:     return L10n.Client.Port.placeholder
-            case .label:    return L10n.Client.Label.placeholder
-            case .username: return L10n.Client.Username.placeholder
-            case .password: return L10n.Client.Password.placeholder
+            case .name:     return S(.clientNamePlaceholder)
+            case .host:     return S(.clientHostPlaceholder)
+            case .port:     return S(.clientPortPlaceholder)
+            case .label:    return S(.clientLabelPlaceholder)
+            case .username: return S(.clientUsernamePlaceholder)
+            case .password: return S(.clientPasswordPlaceholder)
             }
         }
 

@@ -25,7 +25,7 @@ enum AppError {
 extension AppError : LocalizedError {
     var errorDescription: String? {
         if isOfflineError {
-            return L10n.Error.offline
+            return S(.errorOffline)
         }
 
         switch self {
@@ -33,13 +33,13 @@ extension AppError : LocalizedError {
             if let apiError {
                 return [apiError.message, apiError.details].compactMap { $0 }.joined(separator: ": ")
             }
-            return r.error?.localizedDescription ?? L10n.Error.request
-        case .decoding(let k, let e, let m):return L10n.Error.decoding(k, e?.localizedDescription ?? m ?? "")
-        case .cancelled:                    return L10n.Error.cancelled
-        case .offline:                      return L10n.Error.offline
-        case .noClientsSaved:               return L10n.Error.noClientsSaved
-        case .noAvailableAPI:               return L10n.Error.noAvailableAPI
-        case .clientOffline:                return L10n.Error.clientOffline
+            return r.error?.localizedDescription ?? S(.errorRequest)
+        case .decoding(let k, let e, let m):return S(.errorDecoding(k, e?.localizedDescription ?? m ?? ""))
+        case .cancelled:                    return S(.errorCancelled)
+        case .offline:                      return S(.errorOffline)
+        case .noClientsSaved:               return S(.errorNoClientsSaved)
+        case .noAvailableAPI:               return S(.errorNoAvailableAPI)
+        case .clientOffline:                return S(.errorClientOffline)
 #if DEBUG
         case .notImplemented:               return "NOT IMPLEMENTED"
 #endif
@@ -92,9 +92,7 @@ extension Error {
         if let e = (self as NSError).userInfo[NSUnderlyingErrorKey] as? NSError {
             errors.append(e)
         }
-        if #available(iOS 14.5, *) {
-            errors += (self as NSError).userInfo[NSMultipleUnderlyingErrorsKey] as? [NSError] ?? []
-        }
+        errors += (self as NSError).userInfo[NSMultipleUnderlyingErrorsKey] as? [NSError] ?? []
         return errors
     }
 }

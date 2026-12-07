@@ -51,8 +51,8 @@ class ViewRouter {
             .onSuccess { (distBuildNumber) in
                 guard distBuildNumber > currentBuild else { return }
 
-                let alert = UIAlertController(title: L10n.Alert.Update.title, message: L10n.Alert.Update.message, preferredStyle: .alert)
-                alert.addAction(title: L10n.Action.update, style: .default) { _ in
+                let alert = UIAlertController(title: S(.alertUpdateTitle), message: S(.alertUpdateMessage), preferredStyle: .alert)
+                alert.addAction(title: S(.actionUpdate), style: .default) { _ in
                     #if targetEnvironment(macCatalyst)
                     let url = URL(string: "https://github.com/dvkch/Magneto/releases/")!
                     #else
@@ -60,7 +60,7 @@ class ViewRouter {
                     #endif
                     UIApplication.shared.open(url, options: [:], completionHandler: nil)
                 }
-                alert.addAction(title: L10n.Action.cancel, style: .cancel, handler: nil)
+                alert.addAction(title: S(.actionCancel), style: .cancel, handler: nil)
                 self.mainVC(in: scene)?.present(alert, animated: true, completion: nil)
             }
             .onFailure { (error) in
@@ -79,32 +79,28 @@ class ViewRouter {
         isShowingAuthAlertView = true
 
         let alert = UIAlertController(
-            title: L10n.Alert.Auth.title,
-            message: L10n.Alert.Auth.message(client.name),
+            title: S(.alertAuthTitle),
+            message: S(.alertAuthMessage(client.name)),
             preferredStyle: .alert
         )
 
         alert.addTextField { field in
-            field.placeholder = L10n.Client.username
-            if #available(iOS 11.0, *) {
-                field.textContentType = .username
-            }
+            field.placeholder = S(.clientUsername)
+            field.textContentType = .username
         }
 
         alert.addTextField { field in
-            field.placeholder = L10n.Client.password
+            field.placeholder = S(.clientPassword)
             field.isSecureTextEntry = true
-            if #available(iOS 11.0, *) {
-                field.textContentType = .password
-            }
+            field.textContentType = .password
         }
 
-        alert.addAction(title: L10n.Action.cancel, style: .cancel) { (_) in
+        alert.addAction(title: S(.actionCancel), style: .cancel) { (_) in
             self.isShowingAuthAlertView = false
             completion(true)
         }
 
-        alert.addAction(title: L10n.Action.login, style: .default) { (_) in
+        alert.addAction(title: S(.actionLogin), style: .default) { (_) in
             client.username = alert.textFields?.first?.text
             client.password = alert.textFields?.last?.text
             Preferences.shared.addClient(client)

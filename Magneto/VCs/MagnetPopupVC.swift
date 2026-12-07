@@ -18,8 +18,8 @@ class MagnetPopupVC: ViewController {
         guard Preferences.shared.clients.isNotEmpty else {
             UIAlertController.show(
                 for: AppError.noClientsSaved,
-                title: L10n.Error.Title.cannotAddTorrent,
-                close: L10n.Action.close,
+                title: S(.errorTitleCannotAddTorrent),
+                close: S(.actionClose),
                 in: viewController
             )
             return
@@ -70,7 +70,7 @@ class MagnetPopupVC: ViewController {
         updateForMode(.clients, animated: false)
 
         addKeyCommand(.init(
-            title: L10n.Action.close,
+            title: S(.actionClose),
             action: #selector(closeButtonTap),
             input: UIKeyCommand.inputEscape,
             modifierFlags: .init()
@@ -148,16 +148,12 @@ class MagnetPopupVC: ViewController {
 
                     case .base64(let url, let base64):
                         #if targetEnvironment(macCatalyst)
-                        if #available(macCatalyst 16.0, *) {
-                            let tempURL = FileManager.default.temporaryDirectory.appending(component: url.absoluteString.sha256String + ".torrent")
-                            do {
-                                try Data(base64Encoded: base64)?.write(to: tempURL)
-                                UIApplication.shared.open(tempURL, options: [:], completionHandler: nil)
-                            }
-                            catch {
-                                UIApplication.shared.open(url, options: [:], completionHandler: nil)
-                            }
-                        } else {
+                        let tempURL = FileManager.default.temporaryDirectory.appending(component: url.absoluteString.sha256String + ".torrent")
+                        do {
+                            try Data(base64Encoded: base64)?.write(to: tempURL)
+                            UIApplication.shared.open(tempURL, options: [:], completionHandler: nil)
+                        }
+                        catch {
                             UIApplication.shared.open(url, options: [:], completionHandler: nil)
                         }
                         #else
@@ -177,9 +173,9 @@ class MagnetPopupVC: ViewController {
 
         TransmissionAPI.shared.addTorrent(torrent, to: client)
             .onSuccess { message in
-                var successMessage = L10n.Torrent.success
+                var successMessage = S(.torrentSuccess)
                 if let message = message, !message.isEmpty {
-                    successMessage += "\n\n" + L10n.Torrent.Success.messagefrom(client.name) + message
+                    successMessage += "\n\n" + S(.torrentSuccessMessagefrom(client.name)) + message
                 }
                 self.updateForMode(.success(successMessage), animated: true)
             }
@@ -217,7 +213,7 @@ class MagnetPopupVC: ViewController {
             tableView.alpha = 0
             statusContainerView.alpha = 1
 
-            statusLabel.text = L10n.Torrent.loading
+            statusLabel.text = S(.torrentLoading)
             spinner.sy_isHidden = false
             spinner.startAnimating()
 
