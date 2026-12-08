@@ -13,53 +13,59 @@ struct ClientCell: View {
     let client: Client
     let forcedStatus: HostStatusManager.HostStatus?
     let disclosureIndex: Int?
+    let open: () -> Void
     
     @State private var status: HostStatusManager.HostStatus = .unknown
     
     private let statusChangedPublisher = NotificationCenter.default.publisher(for: .hostStatusChanged)
     
     var body: some View {
-        HStack(spacing: 8) {
-            badge
-                .frame(width: 32)
-                .animation(.default, value: status) // TODO: why doesnt it work?
+        Button {
+            open()
+        } label: {
+            HStack(spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(client.name)
+                        .foregroundStyle(.text)
+                    Text([client.host, String(client.portOrDefault)].joined(separator: ":"))
+                        .foregroundStyle(.textAlt)
+                }
+                
+                Spacer(minLength: 0)
+                
+                badge
+                    .frame(width: 24)
 
-            VStack(alignment: .leading, spacing: 4) {
-                Text(client.name)
-                    .foregroundStyle(.text)
-                Text([client.host, String(client.portOrDefault)].joined(separator: ":"))
-                    .foregroundStyle(.textAlt)
-            }
-            
-            if let disclosureIndex {
-                DisclosureView(index: disclosureIndex)
+                if let disclosureIndex {
+                    DisclosureView(index: disclosureIndex)
+                }
             }
         }
+        .animation(.default, value: status) // TODO: why doesnt it work?
         .onAppear() {
             status = HostStatusManager.shared.status(for: .init(host: client.host, port: client.portOrDefault))
         }
         .onReceive(statusChangedPublisher) { notif in
-            status = HostStatusManager.shared.status(for: .init(host: client.host, port: client.portOrDefault))
+            let host = HostStatusManager.Host(host: client.host, port: client.portOrDefault)
+            guard (notif.object as? HostStatusManager.Host) == host else { return }
+            status = HostStatusManager.shared.status(for: host)
         }
     }
     
     @ViewBuilder
     private var badge: some View {
-        Group {
-            switch forcedStatus ?? status {
-            case .online:
-                TrafficView(color: .trafficGreen)
-                
-            case .offline:
-                TrafficView(color: .trafficGrey)
-                
-            case .unknown:
-                ProgressView()
-                    .progressViewStyle(.circular)
-                    .foregroundStyle(.text)
-            }
+        let displayedStatus = forcedStatus ?? status
+
+        ZStack {
+            TrafficView(color: displayedStatus == .online ? .trafficGreen : .trafficGrey)
+                .opacity(displayedStatus == .unknown ? 0 : 1)
+
+            ProgressView()
+                .progressViewStyle(.circular)
+                .foregroundStyle(.text)
+                .opacity(displayedStatus == .unknown ? 1 : 0)
         }
-        .transition(.opacity)
+        .animation(.default, value: displayedStatus)
 
         /*
          // TODO: magnet

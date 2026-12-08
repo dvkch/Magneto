@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import BrightFutures
 
 enum SearchAPIKind: String, Codable, Equatable, CaseIterable {
     case tpb = "tpb"
@@ -29,6 +30,17 @@ enum SearchAPIKind: String, Codable, Equatable, CaseIterable {
         case .leetx:    return .cloud
         case .t9:       return ._9AltSquare
         case .yts:      return .film
+        }
+    }
+}
+
+extension SearchAPIKind {
+    func getResults(query: String, page: Int) -> Future<[any SearchResult], AppError> {
+        switch self {
+        case .tpb:   return SearchAPITpb.shared.getResults(query: query, page: page).map { $0 as [any SearchResult] }
+        case .leetx: return SearchAPILeetx.shared.getResults(query: query, page: page).map { $0 as [any SearchResult] }
+        case .t9:    return SearchAPIT9.shared.getResults(query: query, page: page).map { $0 as [any SearchResult] }
+        case .yts:   return SearchAPIYts.shared.getResults(query: query, page: page).map { $0 as [any SearchResult] }
         }
     }
 }

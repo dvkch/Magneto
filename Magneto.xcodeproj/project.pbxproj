@@ -58,7 +58,6 @@
 				"UI/UIKit VCs/SuggestionsVC.xib",
 				"UI/UIKit VCs/ViewController.swift",
 				"UI/UIKit Views/ChallengeView.swift",
-				"UI/UIKit Views/NavigationBar.swift",
 			);
 			target = F8986756192A317C00735175 /* Magneto */;
 		};
