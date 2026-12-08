@@ -14,7 +14,7 @@ struct Action {
     let color: Color
     let destructive: Bool
     let closure: () -> ()
-
+    
     init(title: String, icon: ImageResource, color: Color = .accent, destructive: Bool = false, closure: @escaping () -> Void) {
         self.title = title
         self.icon = icon
@@ -22,22 +22,19 @@ struct Action {
         self.destructive = destructive
         self.closure = closure
     }
+}
 
-    /*
-    var uiAction: UIAction {
-        return UIAction(title: title, image: .icon(icon), attributes: destructive ? .destructive : []) { _ in
-            closure()
+extension Action {
+    func button(tinted: Bool) -> some View {
+        Button(role: destructive ? .destructive : nil, action: closure) {
+            Label {
+                Text(title)
+            } icon: {
+                Image(icon)
+                    .renderingMode(.template)
+            }
         }
+        .tint(tinted ? color : nil)
+        .buttonSizing(.fitted)
     }
-
-    var uiContextualAction: UIContextualAction {
-        let contextualAction = UIContextualAction(style: destructive ? .destructive : .normal, title: title) { _, _, completed in
-            closure()
-            completed(true)
-        }
-        contextualAction.image = .icon(icon)
-        contextualAction.backgroundColor = color
-        return contextualAction
-    }
-     */
 }

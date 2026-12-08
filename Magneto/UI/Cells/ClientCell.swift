@@ -24,6 +24,9 @@ struct ClientCell: View {
             open()
         } label: {
             HStack(spacing: 8) {
+                badge
+                    .frame(width: 24)
+
                 VStack(alignment: .leading, spacing: 4) {
                     Text(client.name)
                         .foregroundStyle(.text)
@@ -32,9 +35,6 @@ struct ClientCell: View {
                 }
                 
                 Spacer(minLength: 0)
-                
-                badge
-                    .frame(width: 24)
 
                 if let disclosureIndex {
                     DisclosureView(index: disclosureIndex)

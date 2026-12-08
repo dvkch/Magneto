@@ -10,7 +10,12 @@ import SwiftUI
 
 struct ClientsView: View {
     @State var preferences: Preferences = .shared
+
     @State private var openedClient: Client?
+    @State private var editedClient: Client?
+    @State private var clientToDelete: Client?
+    @State private var isLoading = false
+    @State private var alert: Alert?
 
     var body: some View {
         List {
@@ -19,13 +24,73 @@ struct ClientsView: View {
                     ClientCell(client: client, forcedStatus: nil, disclosureIndex: nil) {
                         openedClient = client
                     }
+                    .contextMenu {
+                        ForEach(actions(for: client), id: \.title) {
+                            $0.button(tinted: false)
+                        }
+                    }
+                    .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                        ForEach(actions(for: client).reversed(), id: \.title) {
+                            $0.button(tinted: true).labelStyle(.iconOnly)
+                        }
+                    }
                 }
             }
         }
         .safeAreaPadding(.top, 16)
+        .disabled(isLoading)
+        .overlay {
+            if isLoading {
+                ProgressView()
+                    .controlSize(.large)
+                    .padding(24)
+                    .background(.regularMaterial, in: .rect(cornerRadius: 16, style: .continuous))
+            }
+        }
         .fullScreenCover(item: $openedClient) { client in
             SafariView(url: client.webURL)
                 .ignoresSafeArea()
+        }
+        .sheet(item: $editedClient) { client in
+            EditClientView(client: client)
+        }
+        .confirmationDialog(S(.alertClientDeleteTitle), item: $clientToDelete, titleVisibility: .visible) { client in
+            Button(S(.actionDelete), role: .destructive) {
+                preferences.removeClient(client)
+            }
+        } message: { client in
+            Text(verbatim: S(.alertClientDeleteMessage(client.name)))
+        }
+        .alert($alert)
+    }
+    
+    // MARK: Actions
+    private func actions(for client: Client) -> [Action] {
+        [
+            Action(title: S(.actionRemovefinished), icon: .tray, color: .backAlt) {
+                removeFinished(in: client)
+            },
+            Action(title: S(.actionEdit), icon: .pencil, color: .accent) {
+                editedClient = client
+            },
+            Action(title: S(.actionDelete), icon: .trash, color: .leecher, destructive: true) {
+                clientToDelete = client
+            },
+        ]
+    }
+
+    private func removeFinished(in client: Client) {
+        isLoading = true
+        TransmissionAPI.shared.removeCompletedTorrents(in: client).onComplete { result in
+            isLoading = false
+            switch result {
+            case .success(let count):
+                if count > 0 {
+                    alert = Alert(title: S(.torrentRemoved, count))
+                }
+            case .failure(let error):
+                alert = Alert(title: error.localizedDescription)
+            }
         }
     }
 }
