@@ -19,56 +19,65 @@ struct ResultCell: View {
     @State private var isLoading: Bool = false
     @State private var variants: [any SearchResultVariant]?
 
+    private let animation: Animation = .easeOut(duration: 0.2)
+
+    private var showsVariants: Bool {
+        (variants?.count ?? 0) > 1
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
+        VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
                     title
                     details
                 }
 
-                if isLoading {
-                    ProgressView()
-                        .progressViewStyle(.circular)
-                        .foregroundStyle(.text)
-                }
+                Spacer(minLength: 0)
+
+                ProgressView()
+                    .progressViewStyle(.circular)
+                    .foregroundStyle(.text)
+                    .opacity(isLoading ? 1 : 0)
             }
-            
-            if let variants = result.variants {
-                HFlow(alignment: .center, itemSpacing: 8, rowSpacing: 8) {
-                    ForEach(variants, id: \.name) { variant in
-                        Button {
-                            tapped(variant)
-                        } label: {
-                            if let size = variant.size {
-                                Text("\(variant.name) (\(size))")
-                                    .textCase(.uppercase)
-                            }
-                            else {
-                                Text(variant.name)
-                                    .textCase(.uppercase)
-                            }
+
+            HFlow(alignment: .center, itemSpacing: 8, rowSpacing: 8) {
+                ForEach(Array(showsVariants ? (variants ?? []) : []).enumerated(), id: \.offset) { _, variant in
+                    Button {
+                        tapped(variant)
+                    } label: {
+                        if let size = variant.size {
+                            Text("\(variant.name) (\(size))")
                         }
-                        .foregroundStyle(.textAlt)
-                        .background(RoundedRectangle(cornerRadius: 4).stroke(.textAlt, lineWidth: 1))
+                        else {
+                            Text(variant.name)
+                        }
                     }
+                    .foregroundStyle(.textAlt)
+                    .font(.footnote)
+                    .padding(.horizontal, 4)
+                    .padding(.vertical, 2)
+                    .background(RoundedRectangle(cornerRadius: 4).stroke(.textAlt, lineWidth: 1))
                 }
             }
-            
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 8)
+            .modifier(RevealModifier(progress: showsVariants ? 1 : 0))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .contentShape(Rectangle()) // allow tapping anywhere
+        .onTapGesture {
+            runMainAction()
         }
         .onAppear() {
             variants = result.variants
         }
-        .onTapGesture {
-            runMainAction()
-        }
-        .animation(.default, value: variants?.map(\.name))
     }
-    
+
     private var title: Text {
         let separators = CharacterSet.whitespacesAndNewlines.union(CharacterSet(charactersIn: "().-–—_,/:=+"))
         let queryWords = query.components(separatedBy: separators).filter(\.isNotEmpty)
-        let name = AttributedString(result.name).highlighting(queryWords, with: .accent)
+        let name = AttributedString(result.name).highlighting(queryWords, with: .accentLight)
 
         if result.verified {
             return Text("\(Text(name)) \(Text("✔️").font(.caption2))")
@@ -109,16 +118,44 @@ struct ResultCell: View {
     }
 
     func loadVariants() {
-        isLoading = true
+        withAnimation(animation) {
+            isLoading = true
+        }
 
         result.loadVariants()
-            .onFailure {
-                isLoading = false
-                encounteredError($0)
+            .onFailure { error in
+                withAnimation(animation) {
+                    isLoading = false
+                }
+                encounteredError(error)
             }
             .onSuccess { _ in
-                isLoading = false
-                variants = result.variants
+                withAnimation(animation) {
+                    isLoading = false
+                    variants = result.variants
+                }
             }
+    }
+}
+
+/// Reveals its content by animating its visible height from 0 to its natural height.
+/// The height is interpolated frame by frame (Animatable), so a List row resizes smoothly
+/// instead of jumping. The content keeps its real size and is clipped, not squeezed.
+private struct RevealModifier: ViewModifier, Animatable {
+    var progress: CGFloat
+    @State private var contentHeight: CGFloat = 0
+
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        content
+            .fixedSize(horizontal: false, vertical: true)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
+            .frame(height: contentHeight * progress, alignment: .top)
+            .clipped()
+            .opacity(progress)
     }
 }

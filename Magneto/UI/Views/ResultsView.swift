@@ -9,56 +9,95 @@
 import SwiftUI
 import BrightFutures
 
+import SwiftUI
+import BrightFutures
+
 struct ResultsView: View {
     let query: String
 
     @State private var preferences = Preferences.shared
-    @State private var results: [any SearchResult] = []
+    @State private var pages: [[any SearchResult]] = []
     @State private var isLoading = false
-    @State private var error: AppError?
+    @State private var alert: Alert?
+
+    private struct LoadKey: Hashable {
+        let query: String
+        let api: SearchAPIKind
+    }
+    
+    private var loadKey: LoadKey {
+        LoadKey(query: query, api: preferences.searchAPI)
+    }
+
+    private var results: [any SearchResult] {
+        pages.flatMap { $0 }
+    }
+
+    private var hasMorePages: Bool {
+        pages.last?.isEmpty != true
+    }
 
     var body: some View {
         List {
-            ForEach(results, id: \.id) { result in
-                ResultCell(result: result, query: query) { variant in
-                    // TODO: open the torrent popup for this variant
-                } encounteredError: { error in
-                    self.error = error
+            if results.isNotEmpty {
+                Section(S(.clientsSectionResults)) {
+                    ForEach(results, id: \.id) { result in
+                        ResultCell(result: result, query: query) { variant in
+                            // TODO: open the torrent popup for this variant
+                        } encounteredError: { error in
+                            alert = Alert(title: S(.errorTitleCannotLoadResults), message: error.localizedDescription)
+                        }
+                        .onAppear {
+                            if result.id == results.last?.id {
+                                loadNextPage()
+                            }
+                        }
+                    }
+                    
+                    if isLoading && !results.isEmpty {
+                        ProgressView()
+                            .frame(maxWidth: .infinity)
+                    }
                 }
             }
         }
         .overlay {
             if isLoading && results.isEmpty {
                 ProgressView()
+            } else if !isLoading && results.isEmpty {
+                ContentUnavailableView {
+                    Label(S(.clientsSectionNoresults(query)), image: .magnifyingglass)
+                }
             }
         }
-        .task(id: query) {
-            guard results.isEmpty else { return }
-            load()
+        .task(id: loadKey) {
+            pages = []
+            isLoading = false
+            loadNextPage()
         }
-        .onChange(of: preferences.searchAPI) { _, _ in
-            load()
-        }
-        .alert(
-            S(.errorTitleCannotLoadResults),
-            isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })
-        ) {
-            Button(S(.actionClose), role: .cancel) {}
-        } message: {
-            Text(verbatim: error?.localizedDescription ?? "")
-        }
+        .alert($alert)
     }
 
-    private func load() {
+    private func loadNextPage() {
+        guard !isLoading, hasMorePages else { return }
+
+        let key = loadKey
+        let page = pages.count
+
         isLoading = true
-        Preferences.shared.searchAPI.getResults(query: query, page: 0).onComplete { result in
+        key.api.getResults(query: key.query, page: page).onComplete { result in
+            // ignore a response for a query, a site or a page that's no longer current
+            guard key == loadKey, page == pages.count else { return }
+
             isLoading = false
             switch result {
             case .success(let items):
-                results = items
-                Preferences.shared.addHistory(query)
+                pages.append(items)
+                if page == 0 {
+                    Preferences.shared.addHistory(key.query)
+                }
             case .failure(let error):
-                self.error = error
+                alert = Alert(title: S(.errorTitleCannotLoadResults), message: error.localizedDescription)
             }
         }
     }

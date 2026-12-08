@@ -18,31 +18,43 @@ struct MainView: View {
     }
 
     var body: some View {
-        ClientsView()
-            .overlay(alignment: .top) {
-                ZStack(alignment: .top) {
-                    if !suggestions.isEmpty {
-                        SuggestionsView(suggestions: suggestions, submit: submit, dismiss: {
-                            isSearching = false
-                        })
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                    }
+        ZStack {
+            if let submittedQuery {
+                ResultsView(query: submittedQuery)
+                    .transition(.opacity)
+            } else {
+                ClientsView()
+                    .transition(.opacity)
+            }
+        }
+        .safeAreaPadding(.top, 16)
+        .animation(.easeOut(duration: 0.2), value: submittedQuery)
+        .overlay(alignment: .top) {
+            ZStack(alignment: .top) {
+                if !suggestions.isEmpty {
+                    SuggestionsView(suggestions: suggestions, submit: submit, dismiss: {
+                        isSearching = false
+                    })
+                    .transition(.move(edge: .top).combined(with: .opacity))
                 }
-                .animation(.easeOut(duration: 0.3), value: suggestions)
             }
-            .toolbar(.hidden, for: .navigationBar)
-            .safeAreaInset(edge: .top, spacing: 0) {
-                NavigationBar(title: "Magneto", buttons: {
-                    WebsiteMenu()
-                }, bottomView: {
-                    SearchField(text: $query, isFocused: $isSearching, onSubmit: submit) }
-                )
+            .animation(.easeOut(duration: 0.3), value: suggestions)
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            NavigationBar(title: "Magneto", buttons: {
+                WebsiteMenu()
+            }, bottomView: {
+                SearchField(text: $query, isFocused: $isSearching, onSubmit: submit)
+            })
+        }
+        .onChange(of: query) { _, newValue in
+            if newValue.isEmpty {
+                submittedQuery = nil
             }
-            .navigationDestination(item: $submittedQuery) { query in
-                ResultsView(query: query)
-            }
-            .backgroundStyle(.back)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .backgroundStyle(.back)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func submit(_ value: String) {
@@ -50,5 +62,6 @@ struct MainView: View {
         guard !value.isEmpty else { return }
         query = value
         submittedQuery = value
+        isSearching = false
     }
 }

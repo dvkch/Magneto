@@ -24,14 +24,18 @@ struct ClientCell: View {
             open()
         } label: {
             HStack(spacing: 8) {
-                badge
-                    .frame(width: 24)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .center, spacing: 8) {
+                        badge
+                            .frame(width: 16)
 
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(client.name)
-                        .foregroundStyle(.text)
+                        Text(client.name)
+                            .foregroundStyle(.text)
+                            .lineLimit(1)
+                    }
                     Text([client.host, String(client.portOrDefault)].joined(separator: ":"))
                         .foregroundStyle(.textAlt)
+                        .font(.footnote)
                 }
                 
                 Spacer(minLength: 0)
@@ -41,7 +45,7 @@ struct ClientCell: View {
                 }
             }
         }
-        .animation(.default, value: status) // TODO: why doesnt it work?
+        .animation(.default, value: status)
         .onAppear() {
             status = HostStatusManager.shared.status(for: .init(host: client.host, port: client.portOrDefault))
         }

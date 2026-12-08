@@ -19,6 +19,10 @@ struct SearchField: View {
     @ScaledMetric private var iconSize: CGFloat = Metrics.Search.iconSize.rawValue
     @ScaledMetric private var height: CGFloat = 44
 
+    private var showsCloseButton: Bool {
+        isFocused.wrappedValue || !text.isEmpty
+    }
+    
     var body: some View {
         GlassEffectContainer(spacing: 8) {
             HStack(spacing: 8) {
@@ -37,7 +41,7 @@ struct SearchField: View {
                 .glassEffect(.regular.interactive(), in: .capsule)
                 .glassEffectID("field", in: glassNamespace)
 
-                if isFocused.wrappedValue {
+                if showsCloseButton {
                     Button {
                         text = ""
                         isFocused.wrappedValue = false
@@ -53,7 +57,7 @@ struct SearchField: View {
                 }
             }
         }
-        .animation(.smooth, value: isFocused.wrappedValue)
+        .animation(.smooth, value: showsCloseButton)
     }
 
     private func icon(_ resource: ImageResource) -> some View {
@@ -61,6 +65,6 @@ struct SearchField: View {
             .resizable()
             .scaledToFit()
             .frame(width: iconSize, height: iconSize)
-            .foregroundStyle(.secondary)
+            .foregroundStyle(.textOnAccent.opacity(0.7))
     }
 }

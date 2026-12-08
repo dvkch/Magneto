@@ -11,16 +11,19 @@ import SwiftUI
 struct ClientsView: View {
     @State var preferences: Preferences = .shared
 
+    @State private var sortedClients: [Client] = []
     @State private var openedClient: Client?
     @State private var editedClient: Client?
     @State private var clientToDelete: Client?
     @State private var isLoading = false
     @State private var alert: Alert?
 
+    private let statusChangedPublisher = NotificationCenter.default.publisher(for: .hostStatusChanged)
+
     var body: some View {
         List {
             Section(S(.clientsSectionClients)) {
-                ForEach(preferences.clients) { client in
+                ForEach(sortedClients) { client in
                     ClientCell(client: client, forcedStatus: nil, disclosureIndex: nil) {
                         openedClient = client
                     }
@@ -37,7 +40,13 @@ struct ClientsView: View {
                 }
             }
         }
-        .safeAreaPadding(.top, 16)
+        .onAppear() {
+            updateClients()
+        }
+        .onReceive(statusChangedPublisher) { notif in
+            updateClients()
+        }
+        .animation(.default, value: sortedClients)
         .disabled(isLoading)
         .overlay {
             if isLoading {
@@ -62,6 +71,10 @@ struct ClientsView: View {
             Text(verbatim: S(.alertClientDeleteMessage(client.name)))
         }
         .alert($alert)
+    }
+    
+    private func updateClients() {
+        sortedClients = preferences.clients.sortedByAvailability
     }
     
     // MARK: Actions
