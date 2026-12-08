@@ -256,40 +256,6 @@
         }
       }
     },
-    "alert.help.message" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "To add a torrent you need to open this app with a magnet. Go to Safari, open a page with a magnet link in it, click the magnet to open this app, and then select a client to start downloading the torrent."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour ajouter un torrent ouvrez une page contenant un lien magnet. Ouvrez Safari et allez sur une page contenant un lien magnet, tappez dessus pour ouvrir cette application puis selectionnez un client pour démarrer le téléchargement."
-          }
-        }
-      }
-    },
-    "alert.help.title" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Help"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aide"
-          }
-        }
-      }
-    },
     "alert.update.message" : {
       "extractionState" : "manual",
       "localizations" : {

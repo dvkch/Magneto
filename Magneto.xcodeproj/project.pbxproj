@@ -40,7 +40,6 @@
 			membershipExceptions = (
 				Controllers/ViewRouter.swift,
 				DataSources/ClientsDataSource.swift,
-				DataSources/ResultsDataSource.swift,
 				Info.plist,
 				"UI/UIKit VCs/DiscoverClientsVC.swift",
 				"UI/UIKit VCs/DiscoverClientsVC.xib",
@@ -48,15 +47,8 @@
 				"UI/UIKit VCs/EditClientVC.xib",
 				"UI/UIKit VCs/MagnetPopupVC.swift",
 				"UI/UIKit VCs/MagnetPopupVC.xib",
-				"UI/UIKit VCs/MainVC.swift",
-				"UI/UIKit VCs/MainVC.xib",
 				"UI/UIKit VCs/NavigationController.swift",
-				"UI/UIKit VCs/ResultsVC.swift",
-				"UI/UIKit VCs/ResultsVC.xib",
-				"UI/UIKit VCs/SuggestionsVC.swift",
-				"UI/UIKit VCs/SuggestionsVC.xib",
 				"UI/UIKit VCs/ViewController.swift",
-				"UI/UIKit Views/ChallengeView.swift",
 			);
 			target = F8986756192A317C00735175 /* Magneto */;
 		};
