@@ -38,7 +38,6 @@
 		97855F6F30C719EA006B736E /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				Controllers/ViewRouter.swift,
 				DataSources/ClientsDataSource.swift,
 				Info.plist,
 				"UI/UIKit VCs/DiscoverClientsVC.swift",

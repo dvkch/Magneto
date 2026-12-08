@@ -30,6 +30,13 @@ class AppAPI: NSObject {
     private var session: Session
 
     // MARK: Update
+    static var updateURL: URL {
+        #if targetEnvironment(macCatalyst)
+        return URL(string: "https://github.com/dvkch/Magneto/releases/")!
+        #else
+        return URL(string: "https://ota.syan.me/")!
+        #endif
+    }
 
     private struct BundleInfoPlist: Decodable {
         let version: IntMaybeString
@@ -37,6 +44,7 @@ class AppAPI: NSObject {
             case version = "CFBundleVersion"
         }
     }
+
     func getLatestBuildNumber() -> Future<Int, AppError> {
         return session
             .request(url: "https://ota.syan.me/apps/Magneto.plist")
@@ -47,5 +55,12 @@ class AppAPI: NSObject {
                 }
                 return .init(value: onlinePlist.version.value)
             }
+    }
+
+    func isUpdateAvailable() -> Future<Bool, AppError> {
+        let currentBuild = Int(Bundle.main.buildVersion) ?? 0
+        return getLatestBuildNumber()
+            .map { $0 > currentBuild }
+            .onFailure { Log.e(.update, "Couldn't download dist plist: \($0)") }
     }
 }

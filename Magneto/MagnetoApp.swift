@@ -12,6 +12,7 @@ struct BzzBzzApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @State private var challenges = ChallengeCenter.shared
     @State private var authentication = AuthenticationCenter.shared
+    @State private var isUpdateAvailable = false
 
     var body: some Scene {
         WindowGroup {
@@ -22,6 +23,10 @@ struct BzzBzzApp: App {
                 ChallengeSheet(challenge: challenge)
             }
             .authenticationAlert(authentication)
+            .updateAlert(isPresented: $isUpdateAvailable)
+            .task {
+                isUpdateAvailable = (try? await AppAPI.shared.isUpdateAvailable().async()) ?? false
+            }
             .onAppear {
                 // warmup the keyboard too
                 let field = UITextField()
