@@ -16,9 +16,7 @@ struct ChallengeSheet: View {
             WebView(challenge.page)
                 .navigationTitle(S(.webkitTitle))
                 .navigationBarTitleDisplayMode(.inline)
-                .toolbarBackground(.accent, for: .navigationBar)
-                .toolbarBackgroundVisibility(.visible, for: .navigationBar)
-                .toolbarColorScheme(.dark, for: .navigationBar)
+                .accentNavigationBar()
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
                         Button(S(.webkitCancel)) {

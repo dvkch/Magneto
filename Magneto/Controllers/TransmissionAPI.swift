@@ -28,6 +28,7 @@ final class TransmissionAPI: NSObject {
     // MARK: Properties
     private var session: Session!
     private var pendingAuthentications = [String: [(RetryResult) -> Void]]()
+    private var declinedAuthenticationRequests = Set<UUID>()
     private var transmissionSessionIDs = [String: String]()
 
     // MARK: Types
@@ -131,6 +132,12 @@ extension TransmissionAPI: RequestInterceptor {
     }
 
     func retry(_ request: Request, for session: Session, dueTo error: Error, completion: @escaping (RetryResult) -> Void) {
+        // the user already declined to authenticate this request: Alamofire asks again when its response handler fails
+        if declinedAuthenticationRequests.remove(request.id) != nil {
+            completion(.doNotRetry)
+            return
+        }
+
         guard let client = request.request?.client, request.retryCount < 5 else {
             completion(.doNotRetry)
             return
@@ -146,27 +153,32 @@ extension TransmissionAPI: RequestInterceptor {
 
         if request.response?.statusCode == 401 {
             if pendingAuthentications.keys.contains(client.id) {
-                pendingAuthentications[client.id]?.append(completion)
+                pendingAuthentications[client.id]?.append { result in
+                    if case .doNotRetry = result {
+                        self.declinedAuthenticationRequests.insert(request.id)
+                    }
+                    completion(result)
+                }
                 return
             }
 
-            pendingAuthentications[client.id] = [completion]
-
-            DispatchQueue.main.async {
-                // TODO: handle auth
-                /*
-                ViewRouter.shared.promptAuthenticationUpdate(for: client) { (cancelled) in
-                    let completions = self.pendingAuthentications[client.id] ?? []
-                    self.pendingAuthentications.removeValue(forKey: client.id)
-
-                    if cancelled {
-                        completions.forEach { $0(.doNotRetry) }
-                    }
-                    else {
-                        completions.forEach { $0(.retryWithDelay(0.1)) }
-                    }
+            pendingAuthentications[client.id] = [{ result in
+                if case .doNotRetry = result {
+                    self.declinedAuthenticationRequests.insert(request.id)
                 }
-                 */
+                completion(result)
+            }]
+
+            AuthenticationCenter.prompt(for: client) { cancelled in
+                let completions = self.pendingAuthentications[client.id] ?? []
+                self.pendingAuthentications.removeValue(forKey: client.id)
+
+                if cancelled {
+                    completions.forEach { $0(.doNotRetry) }
+                }
+                else {
+                    completions.forEach { $0(.retryWithDelay(0.1)) }
+                }
             }
             return
         }

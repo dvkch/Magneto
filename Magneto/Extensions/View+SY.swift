@@ -62,4 +62,11 @@ extension View {
             }
         }
     }
+    
+    func accentNavigationBar() -> some View {
+        self
+            .toolbarBackground(.accent, for: .navigationBar)
+            .toolbarBackgroundVisibility(.visible, for: .navigationBar)
+            .toolbarColorScheme(.dark, for: .navigationBar)
+    }
 }

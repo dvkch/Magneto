@@ -11,6 +11,7 @@ import SwiftUI
 struct BzzBzzApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @State private var challenges = ChallengeCenter.shared
+    @State private var authentication = AuthenticationCenter.shared
 
     var body: some Scene {
         WindowGroup {
@@ -20,6 +21,7 @@ struct BzzBzzApp: App {
             .sheet(item: $challenges.visible) { challenge in
                 ChallengeSheet(challenge: challenge)
             }
+            .authenticationAlert(authentication)
             .onAppear {
                 // warmup the keyboard too
                 let field = UITextField()
