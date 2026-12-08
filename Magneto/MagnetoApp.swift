@@ -33,9 +33,6 @@ struct BzzBzzApp: App {
                 field.becomeFirstResponder()
                 field.resignFirstResponder()
             }
-            .onOpenURL { url in
-                // TODO: handle opened URL
-            }
         }
     }
 }

@@ -31,6 +31,8 @@ struct MainView: View {
                     .transition(.opacity)
             }
         }
+        .backgroundStyle(.back)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .safeAreaPadding(.top, 16)
         .animation(.easeOut(duration: 0.2), value: submittedQuery)
         .overlay(alignment: .top) {
@@ -52,6 +54,11 @@ struct MainView: View {
                 SearchField(text: $query, isFocused: $isSearching, onSubmit: submit)
             })
         }
+        .onChange(of: query) { _, newValue in
+            if newValue.isEmpty {
+                submittedQuery = nil
+            }
+        }
         .overlay {
             ZStack {
                 if let downloadSource {
@@ -63,13 +70,22 @@ struct MainView: View {
             }
             .animation(.easeOut(duration: 0.2), value: downloadSource?.id)
         }
-        .onChange(of: query) { _, newValue in
-            if newValue.isEmpty {
-                submittedQuery = nil
+        .onOpenURL { url in
+            if url.scheme == "magnet" {
+                downloadSource = .resolved(.url(url))
+            }
+            else if url.isFileURL, url.pathExtension.lowercased() == "torrent" {
+                let isAccessing = url.startAccessingSecurityScopedResource()
+                defer {
+                    if isAccessing {
+                        url.stopAccessingSecurityScopedResource()
+                    }
+                }
+                if let data = try? Data(contentsOf: url) {
+                    downloadSource = .resolved(.base64(url, data.base64EncodedString()))
+                }
             }
         }
-        .backgroundStyle(.back)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     private func submit(_ value: String) {
