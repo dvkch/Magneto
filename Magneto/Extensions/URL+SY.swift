@@ -15,3 +15,7 @@ extension URL {
         return nameQuery.value
     }
 }
+
+extension URL: @retroactive Identifiable {
+    public var id: String { absoluteString }
+}

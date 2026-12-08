@@ -9,22 +9,21 @@
 import SwiftUI
 import BrightFutures
 
-import SwiftUI
-import BrightFutures
-
 struct ResultsView: View {
     let query: String
 
     @State private var preferences = Preferences.shared
     @State private var pages: [[any SearchResult]] = []
     @State private var isLoading = false
+    @State private var isResolvingPage = false
+    @State private var openedURL: URL?
     @State private var alert: Alert?
 
     private struct LoadKey: Hashable {
         let query: String
         let api: SearchAPIKind
     }
-    
+
     private var loadKey: LoadKey {
         LoadKey(query: query, api: preferences.searchAPI)
     }
@@ -47,13 +46,25 @@ struct ResultsView: View {
                         } encounteredError: { error in
                             alert = Alert(title: S(.errorTitleCannotLoadResults), message: error.localizedDescription)
                         }
+                        .contextMenu {
+                            openButton(for: result)
+                            shareLink(for: result)
+                        }
+                        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                            shareLink(for: result)
+                                .labelStyle(.iconOnly)
+                                .tint(.backAlt)
+                            openButton(for: result)
+                                .labelStyle(.iconOnly)
+                                .tint(.accent)
+                        }
                         .onAppear {
                             if result.id == results.last?.id {
                                 loadNextPage()
                             }
                         }
                     }
-                    
+
                     if isLoading && !results.isEmpty {
                         ProgressView()
                             .frame(maxWidth: .infinity)
@@ -61,6 +72,7 @@ struct ResultsView: View {
                 }
             }
         }
+        .disabled(isResolvingPage)
         .overlay {
             if isLoading && results.isEmpty {
                 ProgressView()
@@ -70,14 +82,51 @@ struct ResultsView: View {
                 }
             }
         }
+        .overlay {
+            if isResolvingPage {
+                ProgressView()
+                    .controlSize(.large)
+                    .padding(24)
+                    .background(.regularMaterial, in: .rect(cornerRadius: 16, style: .continuous))
+            }
+        }
         .task(id: loadKey) {
             pages = []
             isLoading = false
             loadNextPage()
         }
+        .fullScreenCover(item: $openedURL) { url in
+            SafariView(url: url)
+                .ignoresSafeArea()
+        }
         .alert($alert)
     }
 
+    // MARK: Actions
+    private func openButton(for result: any SearchResult) -> some View {
+        Button {
+            Task {
+                isResolvingPage = !result.pageURLAvailable
+                defer { isResolvingPage = false }
+                do {
+                    openedURL = try await result.pageURL().async()
+                }
+                catch {
+                    alert = Alert(title: error.localizedDescription)
+                }
+            }
+        } label: {
+            Label(S(.actionOpen), image: .magnifyingglass)
+        }
+    }
+
+    private func shareLink(for result: any SearchResult) -> some View {
+        ShareLink(item: ResultPageLink(result: result), preview: SharePreview(result.name)) {
+            Label(S(.actionSharelink), image: .squareAndArrowUp)
+        }
+    }
+
+    // MARK: Loading
     private func loadNextPage() {
         guard !isLoading, hasMorePages else { return }
 
