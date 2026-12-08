@@ -21,6 +21,8 @@ struct ClientCell: View {
     var body: some View {
         HStack(spacing: 8) {
             badge
+                .frame(width: 32)
+                .animation(.default, value: status) // TODO: why doesnt it work?
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(client.name)
@@ -36,27 +38,28 @@ struct ClientCell: View {
         .onAppear() {
             status = HostStatusManager.shared.status(for: .init(host: client.host, port: client.portOrDefault))
         }
-        .onReceive(statusChangedPublisher) { _ in
+        .onReceive(statusChangedPublisher) { notif in
             status = HostStatusManager.shared.status(for: .init(host: client.host, port: client.portOrDefault))
         }
     }
     
     @ViewBuilder
     private var badge: some View {
-        let status = forcedStatus ?? HostStatusManager.shared.status(for: .init(host: client.host, port: client.portOrDefault))
-
-        switch status {
-        case .online:
-            TrafficView(color: .trafficGreen)
-
-        case .offline:
-            TrafficView(color: .trafficGrey)
-
-        case .unknown:
-            ProgressView()
-                .progressViewStyle(.circular)
-                .foregroundStyle(.text)
+        Group {
+            switch forcedStatus ?? status {
+            case .online:
+                TrafficView(color: .trafficGreen)
+                
+            case .offline:
+                TrafficView(color: .trafficGrey)
+                
+            case .unknown:
+                ProgressView()
+                    .progressViewStyle(.circular)
+                    .foregroundStyle(.text)
+            }
         }
+        .transition(.opacity)
 
         /*
          // TODO: magnet

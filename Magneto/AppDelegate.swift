@@ -16,7 +16,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
         UINavigationBar.appearance().backIndicatorImage = UIImage(resource: .chevronLeft)
         UINavigationBar.appearance().backIndicatorTransitionMaskImage = UIImage(resource: .chevronLeft)
-        
+    
         HostnameResolver.shared.start()
         HostStatusManager.shared.start()
         self.updateObservedHosts()

@@ -13,16 +13,18 @@ struct BzzBzzApp: App {
 
     var body: some Scene {
         WindowGroup {
-            MainView()
-                .onAppear {
-                    // warmup the keyboard too
-                    let field = UITextField()
-                    field.becomeFirstResponder()
-                    field.resignFirstResponder()
-                }
-                .onOpenURL { url in
-                    // TODO: handle opened URL
-                }
+            NavigationStack {
+                MainView()
+            }
+            .onAppear {
+                // warmup the keyboard too
+                let field = UITextField()
+                field.becomeFirstResponder()
+                field.resignFirstResponder()
+            }
+            .onOpenURL { url in
+                // TODO: handle opened URL
+            }
         }
     }
 }
