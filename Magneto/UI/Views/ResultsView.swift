@@ -11,6 +11,7 @@ import BrightFutures
 
 struct ResultsView: View {
     let query: String
+    let download: (TorrentSource) -> Void
 
     @State private var preferences = Preferences.shared
     @State private var pages: [[any SearchResult]] = []
@@ -42,7 +43,7 @@ struct ResultsView: View {
                 Section(S(.clientsSectionResults)) {
                     ForEach(results, id: \.id) { result in
                         ResultCell(result: result, query: query) { variant in
-                            // TODO: open the torrent popup for this variant
+                            download(.result(result, variant))
                         } encounteredError: { error in
                             alert = Alert(title: S(.errorTitleCannotLoadResults), message: error.localizedDescription)
                         }

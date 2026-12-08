@@ -44,6 +44,8 @@ struct ClientCell: View {
                     DisclosureView(index: disclosureIndex)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
         }
         .animation(.default, value: status)
         .onAppear() {

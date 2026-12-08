@@ -44,8 +44,6 @@
 				"UI/UIKit VCs/DiscoverClientsVC.xib",
 				"UI/UIKit VCs/EditClientVC.swift",
 				"UI/UIKit VCs/EditClientVC.xib",
-				"UI/UIKit VCs/MagnetPopupVC.swift",
-				"UI/UIKit VCs/MagnetPopupVC.xib",
 				"UI/UIKit VCs/NavigationController.swift",
 				"UI/UIKit VCs/ViewController.swift",
 			);

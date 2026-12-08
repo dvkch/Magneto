@@ -12,6 +12,7 @@ struct MainView: View {
     @State private var query = ""
     @FocusState private var isSearching: Bool
     @State private var submittedQuery: String?
+    @State private var downloadSource: TorrentSource?
 
     private var suggestions: [String] {
         isSearching ? preferences.prevSearches(matching: query) : []
@@ -20,8 +21,11 @@ struct MainView: View {
     var body: some View {
         ZStack {
             if let submittedQuery {
-                ResultsView(query: submittedQuery)
-                    .transition(.opacity)
+                ResultsView(query: submittedQuery) { source in
+                    isSearching = false
+                    downloadSource = source
+                }
+                .transition(.opacity)
             } else {
                 ClientsView()
                     .transition(.opacity)
@@ -42,11 +46,22 @@ struct MainView: View {
         }
         .toolbar(.hidden, for: .navigationBar)
         .safeAreaInset(edge: .top, spacing: 0) {
-            NavigationBar(title: Bundle.main.localizedName, buttons: {
+            NavigationBar(title: Bundle.main.localizedName ?? "", buttons: {
                 WebsiteMenu()
             }, bottomView: {
                 SearchField(text: $query, isFocused: $isSearching, onSubmit: submit)
             })
+        }
+        .overlay {
+            ZStack {
+                if let downloadSource {
+                    DownloadPopup(source: downloadSource) {
+                        self.downloadSource = nil
+                    }
+                    .transition(.opacity)
+                }
+            }
+            .animation(.easeOut(duration: 0.2), value: downloadSource?.id)
         }
         .onChange(of: query) { _, newValue in
             if newValue.isEmpty {
