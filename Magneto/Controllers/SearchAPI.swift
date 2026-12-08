@@ -14,6 +14,8 @@ class SearchAPI {
 
     static let shared = SearchAPI()
 
+    nonisolated(unsafe) static var webUserAgent: String?
+
     private init() {
         let configuration = URLSessionConfiguration.default
         configuration.timeoutIntervalForRequest = 60
@@ -22,7 +24,16 @@ class SearchAPI {
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         configuration.urlCache = nil
         configuration.httpCookieStorage = .shared
-        session = Alamofire.Session(configuration: configuration)
+
+        // once a WebKit challenge passed, send WebKit's User-Agent so Cloudflare accepts the clearance cookie
+        let adapter = Adapter { request, _, completion in
+            var request = request
+            if let userAgent = SearchAPI.webUserAgent {
+                request.headers.update(.userAgent(userAgent))
+            }
+            completion(.success(request))
+        }
+        session = Alamofire.Session(configuration: configuration, interceptor: adapter)
     }
 
     // MARK: Properties
@@ -181,12 +192,6 @@ class SearchAPI {
     }
 
     private func loadPageContentUsingWebKit(_ url: URL) -> Future<String, AppError> {
-        // TODO: handle challenge
-        /*
-        ChallengeView.load(url, maxTries: 2).recoverWith { _ in
-            AppDelegate.obtain.loadPageContentUsingWebKit(url)
-        }
-         */
-        return .init(error: .notImplemented)
+        return ChallengeCenter.solve(url: url)
     }
 }

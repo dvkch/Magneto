@@ -42,7 +42,6 @@
 				DataSources/ClientsDataSource.swift,
 				DataSources/ResultsDataSource.swift,
 				Info.plist,
-				"UI/UIKit VCs/ChallengeVC.swift",
 				"UI/UIKit VCs/DiscoverClientsVC.swift",
 				"UI/UIKit VCs/DiscoverClientsVC.xib",
 				"UI/UIKit VCs/EditClientVC.swift",

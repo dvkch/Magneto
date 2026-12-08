@@ -10,11 +10,15 @@ import SwiftUI
 @main
 struct BzzBzzApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    @State private var challenges = ChallengeCenter.shared
 
     var body: some Scene {
         WindowGroup {
             NavigationStack {
                 MainView()
+            }
+            .sheet(item: $challenges.visible) { challenge in
+                ChallengeSheet(challenge: challenge)
             }
             .onAppear {
                 // warmup the keyboard too
@@ -28,4 +32,3 @@ struct BzzBzzApp: App {
         }
     }
 }
-
