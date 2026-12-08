@@ -153,6 +153,8 @@ extension TransmissionAPI: RequestInterceptor {
             pendingAuthentications[client.id] = [completion]
 
             DispatchQueue.main.async {
+                // TODO: handle auth
+                /*
                 ViewRouter.shared.promptAuthenticationUpdate(for: client) { (cancelled) in
                     let completions = self.pendingAuthentications[client.id] ?? []
                     self.pendingAuthentications.removeValue(forKey: client.id)
@@ -164,6 +166,7 @@ extension TransmissionAPI: RequestInterceptor {
                         completions.forEach { $0(.retryWithDelay(0.1)) }
                     }
                 }
+                 */
             }
             return
         }

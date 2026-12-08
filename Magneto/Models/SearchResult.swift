@@ -9,7 +9,6 @@
 import Foundation
 import BrightFutures
 import UIKit
-import SYKit
 
 enum Recentness {
     case new, recent, regular
@@ -30,7 +29,6 @@ protocol SearchResult: CustomStringConvertible, Decodable, Identifiable {
 
     func loadVariants() -> Future<(), AppError>
     var variants: [any SearchResultVariant]? { get }
-    var uniqueVariant: SearchResultVariant? { get }
 }
 
 extension SearchResult {
@@ -64,10 +62,6 @@ extension SearchResult {
         }
         return .regular
     }
-
-    var uniqueVariant: SearchResultVariant? {
-        return variants?.unique
-    }
 }
 
 protocol SearchResultVariant: CustomStringConvertible, Decodable {
@@ -78,15 +72,4 @@ protocol SearchResultVariant: CustomStringConvertible, Decodable {
     var leechers: Int?  { get }
 
     func torrent() -> Future<Torrent, AppError>
-}
-
-extension SearchResultVariant {
-    var tag: Tag {
-        var tag = name.uppercased()
-        if let size {
-            tag += " (\(size))"
-        }
-
-        return Tag(id: name, name: tag, object: self)
-    }
 }

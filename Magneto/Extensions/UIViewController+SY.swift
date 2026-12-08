@@ -10,6 +10,7 @@ import UIKit
 import SafariServices
 
 extension UIViewController {
+    /*
     func openSafariURL(_ url: URL) {
         #if targetEnvironment(macCatalyst)
         UIApplication.shared.open(url, options: [:], completionHandler: nil)
@@ -31,4 +32,5 @@ extension UIViewController {
 
         MagnetPopupVC.show(in: self, source: source, sender: sender)
     }
+     */
 }

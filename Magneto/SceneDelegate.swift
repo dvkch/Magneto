@@ -2,13 +2,27 @@
 //  SceneDelegate.swift
 //  Magneto
 //
-//  Created by Stanislas Chevallier on 23/09/2020.
-//  Copyright © 2020 Syan.
+//  Created by syan on 23/09/2020.
 //
 
 import UIKit
-import SYKit
 
+class SceneDelegate: NSObject, UIWindowSceneDelegate {
+    private var scenes: [UIWindowScene] = []
+    
+    func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        if let scene = scene as? UIWindowScene {
+            self.scenes.append(scene)
+        }
+    }
+    
+    func sceneDidDisconnect(_ scene: UIScene) {
+        self.scenes.removeAll(where: { $0 == (scene as? UIWindowScene) })
+    }
+}
+
+
+/*
 class SceneDelegate: NSObject, UIWindowSceneDelegate {
     private var window: SYWindow?
 
@@ -45,3 +59,4 @@ class SceneDelegate: NSObject, UIWindowSceneDelegate {
         mainVC.openTorrentPopup(with: .resolved(.url(magnetURL)), sender: nil)
     }
 }
+*/

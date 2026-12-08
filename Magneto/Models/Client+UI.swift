@@ -62,14 +62,14 @@ extension Client {
             }
         }
 
-        var image: UIImage? {
+        var image: ImageResource {
             switch self {
-            case .name:     return .icon(.bookmark)
-            case .host:     return .icon(.network)
-            case .port:     return .icon(.number)
-            case .label:    return .icon(.tag)
-            case .username: return .icon(.user)
-            case .password: return .icon(.secret)
+            case .name:     return .bookmark
+            case .host:     return .network
+            case .port:     return .number
+            case .label:    return .tag
+            case .username: return .person
+            case .password: return .eyes
             }
         }
 

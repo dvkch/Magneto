@@ -10,6 +10,7 @@ import UIKit
 
 // MARK: Common items
 extension UIBarButtonItem {
+    /*
     @available(iOS, obsoleted: 14.0, message: "Use navigationItem.backButtonDisplayMode = .minimal")
     static func back(title: String = "") -> UIBarButtonItem {
         return UIBarButtonItem(title: title, style: .plain, target: nil, action: nil)
@@ -37,8 +38,9 @@ extension UIBarButtonItem {
     }
 
     static func save(target: Any, action: Selector) -> UIBarButtonItem {
-        let button = UIBarButtonItem(image: .icon(.checkmark), style: .plain, target: target, action: action)
+        let button = UIBarButtonItem(image: .icon(.tick), style: .plain, target: target, action: action)
         button.title = S(.actionSave)
         return button
     }
+     */
 }

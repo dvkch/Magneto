@@ -1,5 +1,5 @@
 {
-  "originHash" : "a9c686c13fb00652ce4fbb3507a48ae1aeaa49c59240324e2eccfaf7f313b600",
+  "originHash" : "2ddf8ab78a6c9df0d5e22a315abc4a47a2b6a1af1eb0708956ebc26a5f7c9619",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -42,8 +42,17 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/dvkch/Shush",
       "state" : {
-        "revision" : "86a5c90c82956995c78ee9b2fc3e329bbb0b8066",
-        "version" : "1.1.2"
+        "revision" : "b47e2dea26b58bbcafcc6eb412c74918cad415ea",
+        "version" : "1.3.0"
+      }
+    },
+    {
+      "identity" : "swiftui-flow",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/tevelee/SwiftUI-Flow",
+      "state" : {
+        "revision" : "196e7256758333914eb2313e349032fcd057ba6e",
+        "version" : "3.5.5"
       }
     },
     {

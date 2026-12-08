@@ -181,8 +181,12 @@ class SearchAPI {
     }
 
     private func loadPageContentUsingWebKit(_ url: URL) -> Future<String, AppError> {
+        // TODO: handle challenge
+        /*
         ChallengeView.load(url, maxTries: 2).recoverWith { _ in
             AppDelegate.obtain.loadPageContentUsingWebKit(url)
         }
+         */
+        return .init(error: .notImplemented)
     }
 }

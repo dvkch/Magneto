@@ -15,22 +15,13 @@ extension NSNotification.Name {
     static let searchAPIChanged = Notification.Name("Preferences.searchAPI")
 }
 
-class Preferences: NSObject {
+@Observable
+final class Preferences {
     // MARK: Init
     static let shared = Preferences()
-    private override init() {
-        super.init()
-
-        if clients.isEmpty {
-            _clients.insert(deprecatedClients)
-            deprecatedClients = []
-        }
-    }
 
     // MARK: Clients
-    @ShushValue(key: "clients_ids", defaultValue: [], notification: .clientsChanged)
-    private var deprecatedClients: [Client]
-
+    @ObservationIgnored
     @ShushValues(prefix: "clients-", sortedBy: \.id, order: .asc, notification: .clientsChanged)
     var clients: [Client]
 
@@ -47,6 +38,7 @@ class Preferences: NSObject {
     }
 
     // MARK: Suggestions
+    @ObservationIgnored
     @ShushValues(prefix: "history-", sortedBy: \.date, order: .desc)
     var history: [HistoryItem]
 
@@ -70,6 +62,7 @@ class Preferences: NSObject {
     }
 
     // MARK: API
+    @ObservationIgnored
     @ShushValue(key: "search_api", defaultValue: .tpb, notification: .searchAPIChanged)
     var searchAPI: SearchAPIKind
 }

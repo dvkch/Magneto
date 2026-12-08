@@ -14,6 +14,7 @@
 		972143EB2BAA2A11003424F4 /* Disco in Frameworks */ = {isa = PBXBuildFile; productRef = 972143EA2BAA2A11003424F4 /* Disco */; };
 		9748F2772BF190BD00A2B768 /* Shush in Frameworks */ = {isa = PBXBuildFile; productRef = 9748F2762BF190BD00A2B768 /* Shush */; };
 		9748F27D2BF193F200A2B768 /* Bencode in Frameworks */ = {isa = PBXBuildFile; productRef = 9748F27C2BF193F200A2B768 /* Bencode */; };
+		97DB1CBE30C78185000B2E87 /* Flow in Frameworks */ = {isa = PBXBuildFile; productRef = 97DB1CBD30C78185000B2E87 /* Flow */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -37,7 +38,27 @@
 		97855F6F30C719EA006B736E /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				Controllers/ViewRouter.swift,
+				DataSources/ClientsDataSource.swift,
+				DataSources/ResultsDataSource.swift,
 				Info.plist,
+				"UI/UIKit VCs/ChallengeVC.swift",
+				"UI/UIKit VCs/DiscoverClientsVC.swift",
+				"UI/UIKit VCs/DiscoverClientsVC.xib",
+				"UI/UIKit VCs/EditClientVC.swift",
+				"UI/UIKit VCs/EditClientVC.xib",
+				"UI/UIKit VCs/MagnetPopupVC.swift",
+				"UI/UIKit VCs/MagnetPopupVC.xib",
+				"UI/UIKit VCs/MainVC.swift",
+				"UI/UIKit VCs/MainVC.xib",
+				"UI/UIKit VCs/NavigationController.swift",
+				"UI/UIKit VCs/ResultsVC.swift",
+				"UI/UIKit VCs/ResultsVC.xib",
+				"UI/UIKit VCs/SuggestionsVC.swift",
+				"UI/UIKit VCs/SuggestionsVC.xib",
+				"UI/UIKit VCs/ViewController.swift",
+				"UI/UIKit Views/ChallengeView.swift",
+				"UI/UIKit Views/NavigationBar.swift",
 			);
 			target = F8986756192A317C00735175 /* Magneto */;
 		};
@@ -56,6 +77,7 @@
 				972143E22BAA27A8003424F4 /* TPKeyboardAvoiding in Frameworks */,
 				972143E52BAA27B5003424F4 /* SYKit in Frameworks */,
 				972143DF2BAA279A003424F4 /* BrightFutures in Frameworks */,
+				97DB1CBE30C78185000B2E87 /* Flow in Frameworks */,
 				9748F2772BF190BD00A2B768 /* Shush in Frameworks */,
 				9748F27D2BF193F200A2B768 /* Bencode in Frameworks */,
 				972143EB2BAA2A11003424F4 /* Disco in Frameworks */,
@@ -110,6 +132,7 @@
 				972143EA2BAA2A11003424F4 /* Disco */,
 				9748F2762BF190BD00A2B768 /* Shush */,
 				9748F27C2BF193F200A2B768 /* Bencode */,
+				97DB1CBD30C78185000B2E87 /* Flow */,
 			);
 			productName = Magneto;
 			productReference = F8986757192A317C00735175 /* Magneto.app */;
@@ -162,6 +185,7 @@
 				972143E92BAA2A11003424F4 /* XCRemoteSwiftPackageReference "Disco" */,
 				9748F2752BF190BD00A2B768 /* XCRemoteSwiftPackageReference "Shush" */,
 				9748F27B2BF193F200A2B768 /* XCRemoteSwiftPackageReference "Bencode" */,
+				97DB1CBC30C78185000B2E87 /* XCRemoteSwiftPackageReference "SwiftUI-Flow" */,
 			);
 			productRefGroup = F8986758192A317C00735175 /* Products */;
 			projectDirPath = "";
@@ -483,6 +507,14 @@
 				kind = branch;
 			};
 		};
+		97DB1CBC30C78185000B2E87 /* XCRemoteSwiftPackageReference "SwiftUI-Flow" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/tevelee/SwiftUI-Flow";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.5.5;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -520,6 +552,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 9748F27B2BF193F200A2B768 /* XCRemoteSwiftPackageReference "Bencode" */;
 			productName = Bencode;
+		};
+		97DB1CBD30C78185000B2E87 /* Flow */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 97DB1CBC30C78185000B2E87 /* XCRemoteSwiftPackageReference "SwiftUI-Flow" */;
+			productName = Flow;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

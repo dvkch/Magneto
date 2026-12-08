@@ -6,7 +6,7 @@
 //  Copyright © 2023 Syan.
 //
 
-import UIKit
+import SwiftUI
 
 enum SearchAPIKind: String, Codable, Equatable, CaseIterable {
     case tpb = "tpb"
@@ -23,11 +23,11 @@ enum SearchAPIKind: String, Codable, Equatable, CaseIterable {
         }
     }
 
-    var icon: UIImage.Icon {
+    var icon: ImageResource {
         switch self {
         case .tpb:      return .sailboat
         case .leetx:    return .cloud
-        case .t9:       return .nine
+        case .t9:       return ._9AltSquare
         case .yts:      return .film
         }
     }
