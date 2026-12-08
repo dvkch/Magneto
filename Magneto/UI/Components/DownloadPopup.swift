@@ -12,26 +12,16 @@ struct DownloadPopup: View {
     let source: TorrentSource
     let close: () -> Void
 
-    @State private var mode: Mode = .clients
+    @State private var loadingClientID: String?
+    @State private var addedClientIDs: Set<String> = []
+    @State private var alert: Alert?
     @ScaledMetric private var closeButtonSize: CGFloat = 44
-    @ScaledMetric private var closeIconSize: CGFloat = 16
+    @ScaledMetric private var iconSize: CGFloat = 16
 
-    private enum Mode: Equatable {
-        case clients, loading(Client), success(Client, String), failure(Client, String)
+    private let clients = Preferences.shared.clients.sortedByAvailability
 
-        var clients: [Client] {
-            switch self {
-            case .clients: Preferences.shared.clients.sortedByAvailability
-            case .loading(let client), .success(let client, _), .failure(let client, _): [client]
-            }
-        }
-    }
-
-    private var canClose: Bool {
-        switch mode {
-        case .clients, .success: true
-        case .loading, .failure: false
-        }
+    private var isLoading: Bool {
+        loadingClientID != nil
     }
 
     var body: some View {
@@ -39,7 +29,7 @@ struct DownloadPopup: View {
             Color.black.opacity(0.4)
                 .ignoresSafeArea()
                 .onTapGesture {
-                    if canClose {
+                    if !isLoading {
                         close()
                     }
                 }
@@ -54,6 +44,7 @@ struct DownloadPopup: View {
             .background(RoundedRectangle(cornerRadius: 32, style: .continuous).fill(.backAlt).stroke(.textAlt.opacity(0.3), lineWidth: 1))
             .padding(16)
         }
+        .alert($alert)
     }
 
     // MARK: Header
@@ -69,15 +60,15 @@ struct DownloadPopup: View {
                 Image(.close(index: 1))
                     .resizable()
                     .scaledToFit()
-                    .frame(width: closeIconSize, height: closeIconSize)
+                    .frame(width: iconSize, height: iconSize)
                     .foregroundStyle(.textOnAccent)
                     .frame(width: closeButtonSize, height: closeButtonSize)
                     .contentShape(.circle)
             }
             .buttonStyle(.plain)
             .glassEffect(.regular.interactive(), in: .circle)
-            .disabled(!canClose)
-            .opacity(canClose ? 1 : 0.5)
+            .disabled(isLoading)
+            .opacity(isLoading ? 0.5 : 1)
             .accessibilityLabel(S(.actionClose))
         }
         .padding(16)
@@ -86,74 +77,42 @@ struct DownloadPopup: View {
     }
 
     // MARK: Content
-    private var content: some View {
-        VStack(spacing: 12) {
-            if mode.clients.isEmpty {
-                VStack(spacing: 8) {
-                    Text(S(.errorTitleCannotAddTorrent))
-                        .font(.headline)
-                    Text(S(.errorNoClientsSaved))
-                        .foregroundStyle(.textAlt)
-                }
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-            else {
-                rows
-                    .glassEffect(.regular, in: .rect(cornerRadius: 20, style: .continuous))
-            }
-
-            status
-        }
-        .frame(maxWidth: .infinity)
-        .padding(16)
-    }
-
     @ViewBuilder
-    private var rows: some View {
-        if mode == .clients {
-            ViewThatFits(in: .vertical) {
-                clientRows(tappable: true)
-                ScrollView { clientRows(tappable: true) }
+    private var content: some View {
+        if clients.isEmpty {
+            VStack(spacing: 8) {
+                Text(S(.errorTitleCannotAddTorrent))
+                    .font(.headline)
+                Text(S(.errorNoClientsSaved))
+                    .foregroundStyle(.textAlt)
             }
+            .multilineTextAlignment(.center)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity)
+            .padding(16)
         }
         else {
-            clientRows(tappable: false)
-        }
-    }
-
-    @ViewBuilder
-    private var status: some View {
-        switch mode {
-        case .clients:
-            EmptyView()
-
-        case .loading:
-            HStack(spacing: 8) {
-                ProgressView()
-                Text(S(.torrentLoading))
+            ViewThatFits(in: .vertical) {
+                clientRows
+                ScrollView { clientRows }
             }
-            .transition(.opacity)
-
-        case .success(_, let message), .failure(_, let message):
-            Text(verbatim: message)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .transition(.opacity)
+            .glassEffect(.regular, in: .rect(cornerRadius: 20, style: .continuous))
+            .padding(16)
         }
     }
 
-    private func clientRows(tappable: Bool) -> some View {
+    private var clientRows: some View {
         VStack(spacing: 0) {
-            ForEach(mode.clients.enumerated(), id: \.element.id) { offset, client in
+            ForEach(clients.enumerated(), id: \.element.id) { offset, client in
                 if offset > 0 {
                     Divider()
                         .padding(.leading, 16)
                 }
-                ClientCell(client: client, forcedStatus: nil, disclosureIndex: nil) {
-                    if tappable {
+                HStack(spacing: 8) {
+                    ClientCell(client: client, forcedStatus: nil, disclosureIndex: nil) {
                         add(to: client)
                     }
+                    accessory(for: client)
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, 16)
@@ -161,34 +120,45 @@ struct DownloadPopup: View {
             }
         }
         .padding(.vertical, 4)
+        .disabled(isLoading)
     }
 
-    // MARK: Actions
-    private func setMode(_ newMode: Mode) {
-        withAnimation(.easeOut(duration: 0.25)) {
-            mode = newMode
+    @ViewBuilder
+    private func accessory(for client: Client) -> some View {
+        if loadingClientID == client.id {
+            ProgressView()
+                .transition(.opacity)
+        }
+        else if addedClientIDs.contains(client.id) {
+            Image(.tick)
+                .resizable()
+                .scaledToFit()
+                .frame(width: iconSize, height: iconSize)
+                .foregroundStyle(.seeder)
+                .transition(.opacity)
         }
     }
 
+    // MARK: Actions
     private func add(to client: Client) {
-        setMode(.loading(client))
+        withAnimation(.easeOut(duration: 0.2)) {
+            loadingClientID = client.id
+        }
 
         source.get()
             .flatMap { torrent in TransmissionAPI.shared.addTorrent(torrent, to: client) }
-            .onSuccess { message in
-                var text = S(.torrentSuccess)
-                if let message, !message.isEmpty {
-                    text += "\n\n" + S(.torrentSuccessMessagefrom(client.name)) + message
-                }
-                setMode(.success(client, text))
-            }
-            .onFailure { error in
-                setMode(.failure(client, (error.isOfflineError ? AppError.clientOffline : error).localizedDescription))
-                Task {
-                    try? await Task.sleep(for: .seconds(3))
-                    if case .failure = mode {
-                        setMode(.clients)
+            .onComplete { result in
+                withAnimation(.easeOut(duration: 0.2)) {
+                    loadingClientID = nil
+                    if case .success = result {
+                        addedClientIDs.insert(client.id)
                     }
+                }
+                if case .failure(let error) = result {
+                    alert = Alert(
+                        title: S(.errorTitleCannotAddTorrent),
+                        message: (error.isOfflineError ? AppError.clientOffline : error).localizedDescription
+                    )
                 }
             }
     }
