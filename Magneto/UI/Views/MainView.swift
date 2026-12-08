@@ -33,7 +33,7 @@ struct MainView: View {
             .toolbar(.hidden, for: .navigationBar)
             .safeAreaInset(edge: .top, spacing: 0) {
                 NavigationBar(title: "Magneto", buttons: {
-                    
+                    WebsiteMenu()
                 }, bottomView: {
                     SearchField(text: $query, isFocused: $isSearching, onSubmit: submit) }
                 )

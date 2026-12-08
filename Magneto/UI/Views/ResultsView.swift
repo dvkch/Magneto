@@ -12,6 +12,7 @@ import BrightFutures
 struct ResultsView: View {
     let query: String
 
+    @State private var preferences = Preferences.shared
     @State private var results: [any SearchResult] = []
     @State private var isLoading = false
     @State private var error: AppError?
@@ -31,9 +32,11 @@ struct ResultsView: View {
                 ProgressView()
             }
         }
-        .navigationTitle(Text(verbatim: query))
         .task(id: query) {
             guard results.isEmpty else { return }
+            load()
+        }
+        .onChange(of: preferences.searchAPI) { _, _ in
             load()
         }
         .alert(

@@ -22,7 +22,6 @@ struct NavigationBar<Buttons: View, BottomView: View>: View {
             Text(verbatim: title)
                 .font(.largeTitle.bold())
                 .foregroundStyle(.textOnAccent)
-                .padding(.top, 50)
 
             bottomView()
         }
