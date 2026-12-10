@@ -22,12 +22,12 @@ struct ClientsView: View {
 
     var body: some View {
         List {
-            Section(S(.clientsSectionClients)) {
+            ListSection(S(.clientsSectionClients)) {
                 ForEach(sortedClients.enumerated(), id: \.element.id) { offset, client in
                     ClientCell(client: client, forcedStatus: nil, disclosureIndex: nil) {
                         openURL(client.webURL)
                     }
-                    .listRowSeparator(platformValue(iOS: .automatic, macOS: offset == 0 ? .hidden : .automatic), edges: .top)
+                    .padding(.vertical, Metrics.Cell.verticalPadding.rawValue)
                     .contextMenu {
                         ForEach(actions(for: client), id: \.title) {
                             $0.button(forSwipe: false)

@@ -15,13 +15,13 @@ struct DiscoverClientsView: View {
     var body: some View {
         NavigationStack(path: $path) {
             List {
-                Section(S(.discoverySectionFound)) {
+                ListSection(S(.discoverySectionFound)) {
                     ForEach(Array(discovery.addresses.enumerated()), id: \.element.stringRepresentation) { index, address in
                         let client = discovery.client(for: address)
                         ClientCell(client: client, forcedStatus: .online, disclosureIndex: index) {
                             path.append(client)
                         }
-                        .listRowSeparator(platformValue(iOS: .automatic, macOS: index == 0 ? .hidden : .automatic), edges: .top)
+                        .padding(.vertical, Metrics.Cell.verticalPadding.rawValue)
                     }
                 }
                 

@@ -13,6 +13,14 @@ struct Metrics {
         case iconSpacing = 8
         case iconSize = 16
     }
+    
+    enum Cell: CGFloat {
+        #if os(macOS)
+        case verticalPadding = 8
+        #else
+        case verticalPadding = 0
+        #endif
+    }
 }
 
 func platformValue<T>(iOS: T, macOS: T) -> T {
