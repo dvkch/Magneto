@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import BrightFutures
 
 struct SearchAPIYts {
 
@@ -18,12 +17,12 @@ struct SearchAPIYts {
     private let apiURL = URL(string: "https://yts.gg")!
 
     // MARK: Methods
-    func getResults(query: String, page: Int) -> Future<[SearchResultYts], AppError> {
+    func getResults(query: String, page: Int) async throws(AppError) -> [SearchResultYts] {
         var queryItems = [URLQueryItem]()
         if page > 0 {
             queryItems.append(URLQueryItem(name: "page", value: String(1 + page)))
         }
-        return SearchAPI.shared.getResults(
+        return try await SearchAPI.shared.getResults(
             mirror: apiURL,
             source: .content,
             search: query,
@@ -34,12 +33,13 @@ struct SearchAPIYts {
         )
     }
 
+    @MainActor
     func cachedVariants(for result: SearchResultYts) -> [SearchResultVariantYts]? {
         return SearchAPI.shared.cachedVariants(for: result.resultPageURL, type: SearchResultVariantYts.self)
     }
 
-    func loadVariants(for result: SearchResultYts) -> Future<(), AppError> {
-        return SearchAPI.shared.loadVariants(
+    func loadVariants(for result: SearchResultYts) async throws(AppError) {
+        try await SearchAPI.shared.loadVariants(
             for: result.resultPageURL, source: .content, scrapper: "yts_variants", type: SearchResultVariantYts.self
         )
     }

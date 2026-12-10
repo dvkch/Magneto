@@ -7,9 +7,9 @@
 
 import Foundation
 import Alamofire
-import BrightFutures
 
-class SearchAPI {
+@MainActor
+final class SearchAPI {
 
     static let shared = SearchAPI()
 
@@ -36,17 +36,17 @@ class SearchAPI {
     }
 
     // MARK: Properties
-    private var session: Session
+    private let session: Session
 
     // MARK: Generic
-    enum ScrapSource {
+    enum ScrapSource: Sendable {
         case url, content, loadedContent(String)
     }
-    private func scrap<T: Decodable>(_ url: URL, using scrapper: String, source: ScrapSource = .url, into type: T.Type) -> Future<T, AppError> {
+
+    private func scrap<T: Decodable>(_ url: URL, using scrapper: String, source: ScrapSource = .url, into type: T.Type) async throws(AppError) -> T {
+        var source = source
         if case .content = source {
-            return loadPageContent(url).flatMap { body in
-                return self.scrap(url, using: scrapper, source: .loadedContent(body), into: type)
-            }
+            source = .loadedContent(try await loadPageContent(url))
         }
 
         var method = HTTPMethod.get
@@ -59,8 +59,9 @@ class SearchAPI {
         }
 
         Log.i(.searchAPI, "LOADING: \(url)")
-        return session.request(url: "https://hapier.syan.me/api/scrappers/\(scrapper)", method: method, params: params)
-            .codable(type: T.self)
+        return try await session
+            .fetch(url: "https://hapier.syan.me/api/scrappers/\(scrapper)", method: method, params: params)
+            .decoded(T.self)
     }
 
     // MARK: Mirror types
@@ -70,7 +71,7 @@ class SearchAPI {
     private struct ValidationResponse: Codable {
         let value: String
     }
-    struct MirrorConfig {
+    struct MirrorConfig: Sendable {
         let listURL: URL
         let listScrapper: String
         let validatorScrapper: String
@@ -80,38 +81,36 @@ class SearchAPI {
     // MARK: Mirrors
     private var mirrorURLs = [URL: [URL]]()
 
-    private func getWebMirrorURLs(config: MirrorConfig) -> Future<[URL], AppError> {
-        return scrap(config.listURL, using: config.listScrapper, into: [Mirror].self)
-            .map { $0.map(\.url) }
-            .onSuccess { self.mirrorURLs[config.listURL] = $0 }
+    private func getWebMirrorURLs(config: MirrorConfig) async throws(AppError) -> [URL] {
+        let urls = try await scrap(config.listURL, using: config.listScrapper, into: [Mirror].self).map(\.url)
+        mirrorURLs[config.listURL] = urls
+        return urls
     }
 
-    private func isMirrorReachable(_ url: URL, config: MirrorConfig) -> Future<URL, AppError> {
-        return scrap(url, using: config.validatorScrapper, into: ValidationResponse.self)
-            .flatMap {
-                if $0.value.contains(config.expectedValue) {
-                    return .init(value: url)
-                }
-                return .init(error: .noAvailableAPI)
-            }
+    private func isMirrorReachable(_ url: URL, config: MirrorConfig) async throws(AppError) -> URL {
+        let response = try await scrap(url, using: config.validatorScrapper, into: ValidationResponse.self)
+        guard response.value.contains(config.expectedValue) else {
+            throw .noAvailableAPI
+        }
+        return url
     }
 
-    func getWebMirrorURL(config: MirrorConfig, allowRetry: Bool = true) -> Future<URL, AppError> {
+    func getWebMirrorURL(config: MirrorConfig, allowRetry: Bool = true) async throws(AppError) -> URL {
         guard let firstMirror = mirrorURLs[config.listURL]?.first else {
             guard allowRetry else {
-                return .init(error: .noAvailableAPI)
+                throw .noAvailableAPI
             }
-
-            return getWebMirrorURLs(config: config).flatMap { _ in
-                self.getWebMirrorURL(config: config, allowRetry: false)
-            }
+            _ = try await getWebMirrorURLs(config: config)
+            return try await getWebMirrorURL(config: config, allowRetry: false)
         }
 
-        return isMirrorReachable(firstMirror, config: config)
-            .recoverWith { _ in
-                self.mirrorURLs[config.listURL]?.remove(firstMirror)
-                return self.getWebMirrorURL(config: config, allowRetry: allowRetry)
-            }
+        do throws(AppError) {
+            return try await isMirrorReachable(firstMirror, config: config)
+        }
+        catch {
+            mirrorURLs[config.listURL]?.remove(firstMirror)
+            return try await getWebMirrorURL(config: config, allowRetry: allowRetry)
+        }
     }
 
     // MARK: Results
@@ -119,18 +118,17 @@ class SearchAPI {
         config: MirrorConfig,
         search: String, pathTemplate: [String?], queryItems: [URLQueryItem]?,
         scrapper: String, type: T.Type
-    ) -> Future<[T], AppError>
+    ) async throws(AppError) -> [T]
     {
-        return getWebMirrorURL(config: config).flatMap {
-            self.getResults(mirror: $0, search: search, pathTemplate: pathTemplate, queryItems: queryItems, scrapper: scrapper, type: type)
-        }
+        let mirror = try await getWebMirrorURL(config: config)
+        return try await getResults(mirror: mirror, search: search, pathTemplate: pathTemplate, queryItems: queryItems, scrapper: scrapper, type: type)
     }
 
     func getResults<T: SearchResult>(
         mirror: URL, source: ScrapSource = .url,
         search: String, pathTemplate: [String?], queryItems: [URLQueryItem]?,
         scrapper: String, type: T.Type
-    ) -> Future<[T], AppError>
+    ) async throws(AppError) -> [T]
     {
         let q = search.trimmingCharacters(in: .whitespacesAndNewlines)
         var url = mirror
@@ -143,7 +141,7 @@ class SearchAPI {
             url = components?.url ?? url
         }
 
-        return scrap(url, using: scrapper, source: source, into: [T].self)
+        return try await scrap(url, using: scrapper, source: source, into: [T].self)
     }
 
     // MARK: Magnets
@@ -152,13 +150,12 @@ class SearchAPI {
         let torrent: String?
     }
 
-    func getTorrent(for url: URL, source: ScrapSource = .url, scrapper: String) -> Future<Torrent, AppError> {
-        return scrap(url, using: scrapper, source: source, into: ResultPage.self).map { result in
-            if let torrent = result.torrent {
-                return .base64(result.url, torrent)
-            }
-            return .url(result.url)
+    func getTorrent(for url: URL, source: ScrapSource = .url, scrapper: String) async throws(AppError) -> Torrent {
+        let result = try await scrap(url, using: scrapper, source: source, into: ResultPage.self)
+        if let torrent = result.torrent {
+            return .base64(result.url, torrent)
         }
+        return .url(result.url)
     }
 
     // MARK: Variants
@@ -168,29 +165,22 @@ class SearchAPI {
         return variantsCache[url] as? [T]
     }
 
-    func loadVariants<T: SearchResultVariant>(for url: URL, source: ScrapSource = .url, scrapper: String, type: T.Type) -> Future<(), AppError> {
-        if variantsCache.keys.contains(url) {
-            return .init(value: ())
-        }
-
-        return scrap(url, using: scrapper, source: source, into: [T].self)
-            .onSuccess { self.variantsCache[url] = $0 }
-            .map { _ in () }
+    func loadVariants<T: SearchResultVariant>(for url: URL, source: ScrapSource = .url, scrapper: String, type: T.Type) async throws(AppError) {
+        guard variantsCache[url] == nil else { return }
+        variantsCache[url] = try await scrap(url, using: scrapper, source: source, into: [T].self)
     }
 
     // MARK: Page content
-    private func loadPageContent(_ url: URL) -> Future<String, AppError> {
-        return session.request(url: url).data().map { data in
-            String(data: data, encoding: .utf8)!
-        }.recoverWith { error in
-            if case .request(let response) = error, response.response?.statusCode == 403, response.response?.value(forHTTPHeaderField: "Server") == "cloudflare" {
-                return self.loadPageContentUsingWebKit(url)
-            }
-            return .init(error: error)
+    private func loadPageContent(_ url: URL) async throws(AppError) -> String {
+        do throws(AppError) {
+            let data = try await session.fetch(url: url).data
+            return String(decoding: data, as: UTF8.self)
         }
-    }
-
-    private func loadPageContentUsingWebKit(_ url: URL) -> Future<String, AppError> {
-        return ChallengeCenter.solve(url: url)
+        catch {
+            if case .request(let response) = error, response.response?.statusCode == 403, response.response?.value(forHTTPHeaderField: "Server") == "cloudflare" {
+                return try await ChallengeCenter.solve(url: url)
+            }
+            throw error
+        }
     }
 }

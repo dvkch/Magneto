@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import BrightFutures
 
 struct SearchAPILeetx {
 
@@ -18,8 +17,8 @@ struct SearchAPILeetx {
     let apiURL = URL(string: "https://1337x.to")!
 
     // MARK: Methods
-    func getResults(query: String, page: Int) -> Future<[SearchResultLeetx], AppError> {
-        return SearchAPI.shared.getResults(
+    func getResults(query: String, page: Int) async throws(AppError) -> [SearchResultLeetx] {
+        return try await SearchAPI.shared.getResults(
             mirror: apiURL,
             source: .content, // Hapier is somewhat able to circumvent potential CF protections, but it still is faster to do on-device
             search: query.replacingOccurrences(of: " ", with: " "),
@@ -30,7 +29,7 @@ struct SearchAPILeetx {
         )
     }
 
-    func getMagnet(pageURL: URL) -> Future<Torrent, AppError> {
-        return SearchAPI.shared.getTorrent(for: pageURL, source: .content, scrapper: "1337x_magnet")
+    func getMagnet(pageURL: URL) async throws(AppError) -> Torrent {
+        return try await SearchAPI.shared.getTorrent(for: pageURL, source: .content, scrapper: "1337x_magnet")
     }
 }

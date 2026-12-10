@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import BrightFutures
 
 struct DownloadPopup: View {
     let source: TorrentSource
@@ -125,7 +124,7 @@ struct DownloadPopup: View {
 
         Task {
             do throws(AppError) {
-                let torrent = try await source.get().async()
+                let torrent = try await source.get()
                 try await TransmissionAPI.shared.addTorrent(torrent, to: client)
                 withAnimation(.easeOut(duration: 0.2)) {
                     loadingClientID = nil
@@ -146,15 +145,19 @@ struct DownloadPopup: View {
             isOpeningInOtherApp = true
         }
 
-        source.get().onComplete { result in
-            withAnimation(.easeOut(duration: 0.2)) {
-                isOpeningInOtherApp = false
-            }
-            switch result {
-            case .success(let torrent):
+        Task {
+            do throws(AppError) {
+                let torrent = try await source.get()
+                withAnimation(.easeOut(duration: 0.2)) {
+                    isOpeningInOtherApp = false
+                }
                 openURL(Self.openableURL(for: torrent))
                 close()
-            case .failure(let error):
+            }
+            catch {
+                withAnimation(.easeOut(duration: 0.2)) {
+                    isOpeningInOtherApp = false
+                }
                 alert = Alert(title: S(.errorTitleCannotAddTorrent), error: error)
             }
         }

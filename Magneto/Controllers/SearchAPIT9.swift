@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import BrightFutures
 
 struct SearchAPIT9 {
 
@@ -19,12 +18,12 @@ struct SearchAPIT9 {
     private let apiURL = URL(string: "https://www.torrent9.bid/")!
 
     // MARK: Methods
-    func getWebMirrorURL() -> Future<URL, AppError> {
-        return .init(value: apiURL)
+    func getWebMirrorURL() -> URL {
+        return apiURL
     }
 
-    func getResults(query: String, page: Int) -> Future<[SearchResultT9], AppError> {
-        return SearchAPI.shared.getResults(
+    func getResults(query: String, page: Int) async throws(AppError) -> [SearchResultT9] {
+        return try await SearchAPI.shared.getResults(
             mirror: apiURL,
             search: query,
             pathTemplate: ["recherche", nil, "\(page * 50 + 1)"],
@@ -34,9 +33,8 @@ struct SearchAPIT9 {
         )
     }
 
-    func getMagnet(result: SearchResultT9) -> Future<Torrent, AppError> {
-        return result.pageURL().flatMap { pageURL in
-            return SearchAPI.shared.getTorrent(for: pageURL, scrapper: "t9_magnet")
-        }
+    func getMagnet(result: SearchResultT9) async throws(AppError) -> Torrent {
+        let pageURL = try await result.pageURL()
+        return try await SearchAPI.shared.getTorrent(for: pageURL, scrapper: "t9_magnet")
     }
 }

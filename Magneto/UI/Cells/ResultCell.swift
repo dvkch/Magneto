@@ -121,19 +121,21 @@ struct ResultCell: View {
             isLoading = true
         }
 
-        result.loadVariants()
-            .onFailure { error in
-                withAnimation(animation) {
-                    isLoading = false
-                }
-                encounteredError(error)
-            }
-            .onSuccess { _ in
+        Task {
+            do throws(AppError) {
+                try await result.loadVariants()
                 withAnimation(animation) {
                     isLoading = false
                     variants = result.variants
                 }
             }
+            catch {
+                withAnimation(animation) {
+                    isLoading = false
+                }
+                encounteredError(error)
+            }
+        }
     }
 }
 

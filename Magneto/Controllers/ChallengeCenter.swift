@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import BrightFutures
 
 @MainActor
 @Observable
@@ -14,17 +13,20 @@ final class ChallengeCenter {
     static let shared = ChallengeCenter()
     var visible: Challenge?
 
-    nonisolated static func solve(url: URL) -> Future<String, AppError> {
-        let promise = Promise<String, AppError>()
-        Task { @MainActor in
-            let challenge = Challenge(url: url) { promise.complete($0) }
+    static func solve(url: URL) async throws(AppError) -> String {
+        let result: Result<String, AppError> = await withCheckedContinuation { continuation in
+            let challenge = Challenge(url: url) { result in
+                continuation.resume(returning: result)
+            }
 
             // give the challenge a chance to pass on its own before showing it
-            try? await Task.sleep(for: .seconds(3))
-            if !challenge.isFinished {
-                shared.visible = challenge
+            Task {
+                try? await Task.sleep(for: .seconds(3))
+                if !challenge.isFinished {
+                    shared.visible = challenge
+                }
             }
         }
-        return promise.future
+        return try result.get()
     }
 }

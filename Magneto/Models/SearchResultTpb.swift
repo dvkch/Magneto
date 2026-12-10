@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import BrightFutures
 
 struct SearchResultTpb : SearchResult, SearchResultVariant {
 
@@ -52,18 +51,16 @@ struct SearchResultTpb : SearchResult, SearchResultVariant {
     // MARK: URLs
     let pageURLAvailable: Bool = true
 
-    func pageURL() -> Future<URL, AppError> {
-        return .init(value: resultPageURL)
+    func pageURL() async throws(AppError) -> URL {
+        return resultPageURL
     }
 
-    func torrent() -> Future<Torrent, AppError> {
-        return .init(value: .url(resultMagnetURL))
+    func torrent() async throws(AppError) -> Torrent {
+        return .url(resultMagnetURL)
     }
 
     // MARK: Variants
-    func loadVariants() -> Future<(), AppError> {
-        return .init(value: ())
-    }
+    func loadVariants() async throws(AppError) {}
 
     var variants: [SearchResultVariant]? {
         return [self]

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import BrightFutures
 
 struct SearchResultLeetx : SearchResult, SearchResultVariant {
 
@@ -47,18 +46,16 @@ struct SearchResultLeetx : SearchResult, SearchResultVariant {
     // MARK: URLs
     let pageURLAvailable: Bool = true
 
-    func pageURL() -> Future<URL, AppError> {
-        return .init(value: resultPageURL)
+    func pageURL() async throws(AppError) -> URL {
+        return resultPageURL
     }
 
-    func torrent() -> Future<Torrent, AppError> {
-        return SearchAPILeetx.shared.getMagnet(pageURL: resultPageURL)
+    func torrent() async throws(AppError) -> Torrent {
+        return try await SearchAPILeetx.shared.getMagnet(pageURL: resultPageURL)
     }
 
     // MARK: Variants
-    func loadVariants() -> Future<(), AppError> {
-        return .init(value: ())
-    }
+    func loadVariants() async throws(AppError) {}
 
     var variants: [SearchResultVariant]? {
         return [self]

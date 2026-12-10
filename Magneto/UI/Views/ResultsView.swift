@@ -6,7 +6,6 @@
 //
 
 import SwiftUI
-import BrightFutures
 
 struct ResultsView: View {
     let query: String
@@ -108,8 +107,8 @@ struct ResultsView: View {
             Task {
                 isResolvingPage = !result.pageURLAvailable
                 defer { isResolvingPage = false }
-                do {
-                    openedURL = try await result.pageURL().async()
+                do throws(AppError) {
+                    openedURL = try await result.pageURL()
                 }
                 catch {
                     alert = Alert(title: error.localizedDescription)
@@ -134,18 +133,22 @@ struct ResultsView: View {
         let page = pages.count
 
         isLoading = true
-        key.api.getResults(query: key.query, page: page).onComplete { result in
-            // ignore a response for a query, a site or a page that's no longer current
-            guard key == loadKey, page == pages.count else { return }
+        Task {
+            do throws(AppError) {
+                let items = try await key.api.getResults(query: key.query, page: page)
+                // ignore a response for a query, a site or a page that's no longer current
+                guard key == loadKey, page == pages.count else { return }
 
-            isLoading = false
-            switch result {
-            case .success(let items):
+                isLoading = false
                 pages.append(items)
                 if page == 0 {
                     Preferences.shared.addHistory(key.query)
                 }
-            case .failure(let error):
+            }
+            catch {
+                guard key == loadKey, page == pages.count else { return }
+
+                isLoading = false
                 alert = Alert(title: S(.errorTitleCannotLoadResults), error: error)
             }
         }

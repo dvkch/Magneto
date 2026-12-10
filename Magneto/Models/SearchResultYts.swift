@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import BrightFutures
 
 struct SearchResultYts : SearchResult {
 
@@ -34,15 +33,16 @@ struct SearchResultYts : SearchResult {
     // MARK: URLs
     let pageURLAvailable: Bool = true
 
-    func pageURL() -> Future<URL, AppError> {
-        return .init(value: resultPageURL)
+    func pageURL() async throws(AppError) -> URL {
+        return resultPageURL
     }
 
     // MARK: Variants
-    func loadVariants() -> Future<(), AppError> {
-        return SearchAPIYts.shared.loadVariants(for: self)
+    func loadVariants() async throws(AppError) {
+        try await SearchAPIYts.shared.loadVariants(for: self)
     }
 
+    @MainActor
     var variants: [any SearchResultVariant]? {
         return SearchAPIYts.shared.cachedVariants(for: self) as [any SearchResultVariant]?
     }
@@ -82,11 +82,11 @@ struct SearchResultVariantYts : SearchResultVariant, Decodable {
     }
 
     // MARK: URLs
-    func torrent() -> Future<Torrent, AppError> {
+    func torrent() async throws(AppError) -> Torrent {
         if let torrentBase64 {
-            return .init(value: .base64(downloadURL, torrentBase64))
+            return .base64(downloadURL, torrentBase64)
         }
-        return .init(value: .url(downloadURL))
+        return .url(downloadURL)
     }
 
     // MARK: Description

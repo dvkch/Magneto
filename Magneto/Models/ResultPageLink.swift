@@ -14,7 +14,7 @@ struct ResultPageLink: Transferable {
 
     static var transferRepresentation: some TransferRepresentation {
         DataRepresentation(exportedContentType: .url) { link in
-            Data(try await link.result.pageURL().async().absoluteString.utf8)
+            Data(try await link.result.pageURL().absoluteString.utf8)
         }
     }
 }

@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import BrightFutures
 
 struct SearchResultT9 : SearchResult, SearchResultVariant {
 
@@ -47,18 +46,16 @@ struct SearchResultT9 : SearchResult, SearchResultVariant {
     // MARK: URLs
     let pageURLAvailable: Bool = false
 
-    func pageURL() -> Future<URL, AppError> {
-        return SearchAPIT9.shared.getWebMirrorURL().map { $0.appendingPathComponent(pagePath) }
+    func pageURL() async throws(AppError) -> URL {
+        return SearchAPIT9.shared.getWebMirrorURL().appendingPathComponent(pagePath)
     }
 
-    func torrent() -> Future<Torrent, AppError> {
-        return SearchAPIT9.shared.getMagnet(result: self)
+    func torrent() async throws(AppError) -> Torrent {
+        return try await SearchAPIT9.shared.getMagnet(result: self)
     }
 
     // MARK: Variants
-    func loadVariants() -> Future<(), AppError> {
-        return .init(value: ())
-    }
+    func loadVariants() async throws(AppError) {}
 
     var variants: [SearchResultVariant]? {
         return [self]

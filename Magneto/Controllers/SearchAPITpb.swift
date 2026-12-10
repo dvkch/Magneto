@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import BrightFutures
 
 struct SearchAPITpb {
 
@@ -23,12 +22,12 @@ struct SearchAPITpb {
     )
 
     // MARK: Methods
-    func getWebMirrorURL() -> Future<URL, AppError> {
-        return SearchAPI.shared.getWebMirrorURL(config: mirrorConfig)
+    func getWebMirrorURL() async throws(AppError) -> URL {
+        return try await SearchAPI.shared.getWebMirrorURL(config: mirrorConfig)
     }
 
-    func getResults(query: String, page: Int) -> Future<[SearchResultTpb], AppError> {
-        return SearchAPI.shared.getResults(
+    func getResults(query: String, page: Int) async throws(AppError) -> [SearchResultTpb] {
+        return try await SearchAPI.shared.getResults(
             config: mirrorConfig,
             search: query,
             pathTemplate: ["search", nil, String(1 + page), "99", "0"],

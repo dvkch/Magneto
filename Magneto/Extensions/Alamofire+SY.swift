@@ -6,7 +6,6 @@
 //
 
 import Alamofire
-import BrightFutures
 import Foundation
 
 extension URLRequest {
@@ -94,50 +93,6 @@ extension Session {
             return r
         case .failure:
             throw .request(r)
-        }
-    }
-
-    // TODO: remove once the search side is converted to async
-    func request(
-        url: URLConvertible, method: HTTPMethod = .get,
-        params: Parameters? = nil, encoding: ParameterEncoding = URLEncoding.default,
-        headers: HTTPHeaders? = nil
-    ) -> Future<AlamofireDataResponse, AppError> {
-        return Future<AlamofireDataResponse, AppError> { resolver in
-            self.request(url, method: method, parameters: params, encoding: encoding, headers: headers)
-                .validate()
-                .responseData(queue: .main) { response in
-                    let r = AlamofireDataResponse(
-                        data: response.data ?? Data(),
-                        error: response.error,
-                        request: response.request,
-                        response: response.response
-                    )
-                    switch response.result {
-                    case .success:
-                        resolver(.success(r))
-                    case .failure:
-                        resolver(.failure(AppError.request(r)))
-                    }
-                }
-        }
-    }
-}
-
-// TODO: remove once the search side is converted to async
-extension Future where T == AlamofireDataResponse, E == AppError {
-    func data() -> Future<Data, E> {
-        return map { $0.data }
-    }
-
-    func codable<U: Decodable>(type: U.Type) -> Future<U, E> {
-        return flatMap { response -> Result<U, E> in
-            do throws(AppError) {
-                return .success(try response.decoded(U.self))
-            }
-            catch {
-                return .failure(error)
-            }
         }
     }
 }

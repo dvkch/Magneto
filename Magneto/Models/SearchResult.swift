@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import BrightFutures
 
 enum Recentness {
     case new, recent, regular
@@ -23,10 +22,10 @@ protocol SearchResult: CustomStringConvertible, Decodable, Identifiable, Sendabl
     var recentness: Recentness? { get }
 
     var pageURLAvailable: Bool  { get }
-    func pageURL() -> Future<URL, AppError>
+    func pageURL() async throws(AppError) -> URL
 
-    func loadVariants() -> Future<(), AppError>
-    var variants: [any SearchResultVariant]? { get }
+    func loadVariants() async throws(AppError)
+    @MainActor var variants: [any SearchResultVariant]? { get }
 }
 
 extension SearchResult {
@@ -69,5 +68,5 @@ protocol SearchResultVariant: CustomStringConvertible, Decodable, Sendable {
     var seeders: Int?   { get }
     var leechers: Int?  { get }
 
-    func torrent() -> Future<Torrent, AppError>
+    func torrent() async throws(AppError) -> Torrent
 }

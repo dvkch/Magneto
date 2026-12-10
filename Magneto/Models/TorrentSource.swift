@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import BrightFutures
 
 enum TorrentSource: Identifiable {
     case resolved(Torrent)
@@ -28,12 +27,12 @@ enum TorrentSource: Identifiable {
         }
     }
 
-    func get() -> Future<Torrent, AppError> {
+    func get() async throws(AppError) -> Torrent {
         switch self {
         case .resolved(let torrent):
-            return .init(value: torrent)
+            return torrent
         case .result(_, let variant):
-            return variant.torrent()
+            return try await variant.torrent()
         }
     }
 }
