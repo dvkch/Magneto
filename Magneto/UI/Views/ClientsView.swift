@@ -46,6 +46,9 @@ struct ClientsView: View {
         .onReceive(statusChangedPublisher) { notif in
             updateClients()
         }
+        .onChange(of: preferences.clients) {
+            updateClients()
+        }
         .animation(.default, value: sortedClients)
         .disabled(isLoading)
         .overlay {
@@ -61,7 +64,9 @@ struct ClientsView: View {
                 .ignoresSafeArea()
         }
         .sheet(item: $editedClient) { client in
-            EditClientView(client: client)
+            NavigationStack {
+                EditClientView(client: client)
+            }
         }
         .confirmationDialog(S(.alertClientDeleteTitle), item: $clientToDelete, titleVisibility: .visible) { client in
             Button(S(.actionDelete), role: .destructive) {

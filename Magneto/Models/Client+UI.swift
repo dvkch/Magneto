@@ -66,6 +66,17 @@ extension Client {
             case .password: return .password
             }
         }
+
+        var isSecure: Bool {
+            switch self {
+            case .name:     return false
+            case .host:     return false
+            case .port:     return false
+            case .label:    return false
+            case .username: return false
+            case .password: return true
+            }
+        }
     }
 }
 
