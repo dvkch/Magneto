@@ -15,10 +15,10 @@ struct DownloadPopup: View {
     @State private var loadingClientID: String?
     @State private var addedClientIDs: Set<String> = []
     @State private var alert: Alert?
-    @ScaledMetric private var closeButtonSize: CGFloat = 44
     @ScaledMetric private var iconSize: CGFloat = 16
 
     private let clients = Preferences.shared.clients.sortedByAvailability
+    private let cornerRadius: CGFloat = 32
 
     private var isLoading: Bool {
         loadingClientID != nil
@@ -34,70 +34,54 @@ struct DownloadPopup: View {
                     }
                 }
 
-            VStack(spacing: 0) {
-                header
+            VStack(spacing: 16) {
+                Text(verbatim: source.name ?? "")
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+
                 content
+                
+                Button(action: close) {
+                    Text(S(.actionClose))
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.capsule)
+                .controlSize(.large)
+                .disabled(isLoading)
             }
+            .padding(20)
             .frame(maxWidth: 420)
-            .clipShape(RoundedRectangle(cornerRadius: 31, style: .continuous))
-            .padding(1)
-            .background(RoundedRectangle(cornerRadius: 32, style: .continuous).fill(.backAlt).stroke(.textAlt.opacity(0.3), lineWidth: 1))
+            .clipShape(.rect(cornerRadius: cornerRadius, style: .continuous))
+            .glassEffect(.regular, in: .rect(cornerRadius: cornerRadius, style: .continuous))
             .padding(16)
         }
         .alert($alert)
     }
 
-    // MARK: Header
-    private var header: some View {
-        HStack(alignment: .top, spacing: 16) {
-            Text(verbatim: source.name ?? "")
-                .font(.headline)
-                .foregroundStyle(.textOnAccent)
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: .infinity, alignment: .leading)
-
-            Button(action: close) {
-                Image(.close(index: 1))
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: iconSize, height: iconSize)
-                    .foregroundStyle(.textOnAccent)
-                    .frame(width: closeButtonSize, height: closeButtonSize)
-                    .contentShape(.circle)
-            }
-            .buttonStyle(.plain)
-            .glassEffect(.regular.interactive(), in: .circle)
-            .disabled(isLoading)
-            .opacity(isLoading ? 0.5 : 1)
-            .accessibilityLabel(S(.actionClose))
-        }
-        .padding(16)
-        .background(.accent)
-        .clipShape(.rect(bottomLeadingRadius: 16, bottomTrailingRadius: 16, style: .continuous))
-    }
-
-    // MARK: Content
     @ViewBuilder
     private var content: some View {
         if clients.isEmpty {
             VStack(spacing: 8) {
                 Text(S(.errorTitleCannotAddTorrent))
-                    .font(.headline)
+                    .font(.subheadline.bold())
                 Text(S(.errorNoClientsSaved))
+                    .font(.subheadline)
                     .foregroundStyle(.textAlt)
             }
             .multilineTextAlignment(.center)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity)
-            .padding(16)
         }
         else {
             ViewThatFits(in: .vertical) {
                 clientRows
                 ScrollView { clientRows }
             }
-            .glassEffect(.regular, in: .rect(cornerRadius: 20, style: .continuous))
-            .padding(16)
+            .background(.backAlt, in: .rect(cornerRadius: 20, style: .continuous))
+            .clipShape(.rect(cornerRadius: 20, style: .continuous))
         }
     }
 
@@ -112,7 +96,19 @@ struct DownloadPopup: View {
                     ClientCell(client: client, forcedStatus: nil, disclosureIndex: nil) {
                         add(to: client)
                     }
-                    accessory(for: client)
+
+                    if loadingClientID == client.id {
+                        ProgressView()
+                            .transition(.opacity)
+                    }
+                    else if addedClientIDs.contains(client.id) {
+                        Image(.tick)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: iconSize, height: iconSize)
+                            .foregroundStyle(.seeder)
+                            .transition(.opacity)
+                    }
                 }
                 .buttonStyle(.plain)
                 .padding(.horizontal, 16)
@@ -121,22 +117,6 @@ struct DownloadPopup: View {
         }
         .padding(.vertical, 4)
         .disabled(isLoading)
-    }
-
-    @ViewBuilder
-    private func accessory(for client: Client) -> some View {
-        if loadingClientID == client.id {
-            ProgressView()
-                .transition(.opacity)
-        }
-        else if addedClientIDs.contains(client.id) {
-            Image(.tick)
-                .resizable()
-                .scaledToFit()
-                .frame(width: iconSize, height: iconSize)
-                .foregroundStyle(.seeder)
-                .transition(.opacity)
-        }
     }
 
     // MARK: Actions
