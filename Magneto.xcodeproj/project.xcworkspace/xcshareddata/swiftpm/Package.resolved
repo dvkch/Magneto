@@ -1,5 +1,5 @@
 {
-  "originHash" : "a9f1d94e0291b1b478f237b6fdc59722844251643a9fe67097871f7d03b95844",
+  "originHash" : "40ef05df9320137943d6b573481b3b786254609b6ca08a9845513d2bd834b4cc",
   "pins" : [
     {
       "identity" : "alamofire",
@@ -17,15 +17,6 @@
       "state" : {
         "branch" : "master",
         "revision" : "e43a85dd005f72bbb448ebc6534e1ab0277f72a1"
-      }
-    },
-    {
-      "identity" : "brightfutures",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/Thomvis/BrightFutures",
-      "state" : {
-        "revision" : "fa66fa183dce7196d431244d0215748cd14c5758",
-        "version" : "8.2.0"
       }
     },
     {

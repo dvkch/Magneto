@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		972143DC2BAA2790003424F4 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 972143DB2BAA2790003424F4 /* Alamofire */; };
-		972143DF2BAA279A003424F4 /* BrightFutures in Frameworks */ = {isa = PBXBuildFile; productRef = 972143DE2BAA279A003424F4 /* BrightFutures */; };
 		972143EB2BAA2A11003424F4 /* Disco in Frameworks */ = {isa = PBXBuildFile; productRef = 972143EA2BAA2A11003424F4 /* Disco */; };
 		9748F2772BF190BD00A2B768 /* Shush in Frameworks */ = {isa = PBXBuildFile; productRef = 9748F2762BF190BD00A2B768 /* Shush */; };
 		9748F27D2BF193F200A2B768 /* Bencode in Frameworks */ = {isa = PBXBuildFile; productRef = 9748F27C2BF193F200A2B768 /* Bencode */; };
@@ -53,7 +52,6 @@
 			buildActionMask = 2147483647;
 			files = (
 				972143DC2BAA2790003424F4 /* Alamofire in Frameworks */,
-				972143DF2BAA279A003424F4 /* BrightFutures in Frameworks */,
 				97DB1CBE30C78185000B2E87 /* Flow in Frameworks */,
 				97726AA330CADF950030ABA1 /* SYKit in Frameworks */,
 				9748F2772BF190BD00A2B768 /* Shush in Frameworks */,
@@ -104,7 +102,6 @@
 			name = Magneto;
 			packageProductDependencies = (
 				972143DB2BAA2790003424F4 /* Alamofire */,
-				972143DE2BAA279A003424F4 /* BrightFutures */,
 				972143EA2BAA2A11003424F4 /* Disco */,
 				9748F2762BF190BD00A2B768 /* Shush */,
 				9748F27C2BF193F200A2B768 /* Bencode */,
@@ -156,7 +153,6 @@
 			mainGroup = F898674E192A317C00735175;
 			packageReferences = (
 				972143DA2BAA2790003424F4 /* XCRemoteSwiftPackageReference "Alamofire" */,
-				972143DD2BAA279A003424F4 /* XCRemoteSwiftPackageReference "BrightFutures" */,
 				972143E92BAA2A11003424F4 /* XCRemoteSwiftPackageReference "Disco" */,
 				9748F2752BF190BD00A2B768 /* XCRemoteSwiftPackageReference "Shush" */,
 				9748F27B2BF193F200A2B768 /* XCRemoteSwiftPackageReference "Bencode" */,
@@ -276,7 +272,7 @@
 				"SWIFT_ACTIVE_COMPILATION_CONDITIONS[arch=*]" = DEBUG;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_STRICT_CONCURRENCY = complete;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VERSIONING_SYSTEM = "apple-generic";
 			};
@@ -336,7 +332,7 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				SWIFT_STRICT_CONCURRENCY = complete;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALIDATE_PRODUCT = YES;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -439,14 +435,6 @@
 				minimumVersion = 5.9.0;
 			};
 		};
-		972143DD2BAA279A003424F4 /* XCRemoteSwiftPackageReference "BrightFutures" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/Thomvis/BrightFutures";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 8.2.0;
-			};
-		};
 		972143E92BAA2A11003424F4 /* XCRemoteSwiftPackageReference "Disco" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/dvkch/Disco.git";
@@ -494,11 +482,6 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 972143DA2BAA2790003424F4 /* XCRemoteSwiftPackageReference "Alamofire" */;
 			productName = Alamofire;
-		};
-		972143DE2BAA279A003424F4 /* BrightFutures */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 972143DD2BAA279A003424F4 /* XCRemoteSwiftPackageReference "BrightFutures" */;
-			productName = BrightFutures;
 		};
 		972143EA2BAA2A11003424F4 /* Disco */ = {
 			isa = XCSwiftPackageProductDependency;
