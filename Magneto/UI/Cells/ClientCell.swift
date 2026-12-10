@@ -69,14 +69,5 @@ struct ClientCell: View {
                 .opacity(displayedStatus == .unknown ? 1 : 0)
         }
         .animation(.default, value: displayedStatus)
-
-        /*
-         // TODO: magnet
-        if kind.isOpenURL {
-             nameLabel.text = S(.clientsOpenurlLine1)
-             hostLabel.text = S(.clientsOpenurlLine2)
-             statusImageView.image = .icon(.openMagnet)?.withTintColor(.seeder, renderingMode: .alwaysOriginal)
-        }
-         */
     }
 }

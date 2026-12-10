@@ -14,12 +14,22 @@ struct DownloadPopup: View {
 
     @State private var loadingClientID: String?
     @State private var addedClientIDs: Set<String> = []
+    @State private var isOpeningInOtherApp = false
     @State private var alert: Alert?
+    @Environment(\.openURL) private var openURL
 
     private let clients = Preferences.shared.clients.sortedByAvailability
 
+    private static var canOpenInOtherApp: Bool {
+        #if targetEnvironment(macCatalyst)
+        return true
+        #else
+        return false
+        #endif
+    }
+
     private var isLoading: Bool {
-        loadingClientID != nil
+        loadingClientID != nil || isOpeningInOtherApp
     }
 
     var body: some View {
@@ -31,7 +41,7 @@ struct DownloadPopup: View {
 
     @ViewBuilder
     private var content: some View {
-        if clients.isEmpty {
+        if clients.isEmpty && !Self.canOpenInOtherApp {
             VStack(spacing: 8) {
                 Text(S(.errorTitleCannotAddTorrent))
                     .font(.subheadline.bold())
@@ -45,18 +55,24 @@ struct DownloadPopup: View {
         }
         else {
             ViewThatFits(in: .vertical) {
-                clientRows
-                ScrollView { clientRows }
+                rows
+                ScrollView { rows }
             }
             .background(.backAlt, in: .rect(cornerRadius: 20, style: .continuous))
             .clipShape(.rect(cornerRadius: 20, style: .continuous))
         }
     }
 
-    private var clientRows: some View {
+    private var rows: some View {
         VStack(spacing: 0) {
+            if Self.canOpenInOtherApp {
+                openInOtherAppRow
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 10)
+            }
+
             ForEach(clients.enumerated(), id: \.element.id) { offset, client in
-                if offset > 0 {
+                if offset > 0 || Self.canOpenInOtherApp {
                     Divider()
                         .padding(.leading, 16)
                 }
@@ -74,13 +90,28 @@ struct DownloadPopup: View {
                             .transition(.opacity)
                     }
                 }
-                .buttonStyle(.plain)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
             }
         }
+        .buttonStyle(.plain)
         .padding(.vertical, 4)
         .disabled(isLoading)
+    }
+
+    private var openInOtherAppRow: some View {
+        Button {
+            openInOtherApp()
+        } label: {
+            RowLabel(title: S(.clientsOpenurlLine1), subtitle: S(.clientsOpenurlLine2)) {
+                IconView(.arrowshapeTurnUpRight, color: .seeder)
+            } trailing: {
+                if isOpeningInOtherApp {
+                    ProgressView()
+                        .transition(.opacity)
+                }
+            }
+        }
     }
 
     // MARK: Actions
@@ -102,5 +133,43 @@ struct DownloadPopup: View {
                     alert = Alert(title: S(.errorTitleCannotAddTorrent), error: error.isOfflineError ? .clientOffline : error)
                 }
             }
+    }
+
+    private func openInOtherApp() {
+        withAnimation(.easeOut(duration: 0.2)) {
+            isOpeningInOtherApp = true
+        }
+
+        source.get().onComplete { result in
+            withAnimation(.easeOut(duration: 0.2)) {
+                isOpeningInOtherApp = false
+            }
+            switch result {
+            case .success(let torrent):
+                openURL(Self.openableURL(for: torrent))
+                close()
+            case .failure(let error):
+                alert = Alert(title: S(.errorTitleCannotAddTorrent), error: error)
+            }
+        }
+    }
+
+    /// A magnet link opens as is; a torrent file is written to a temporary .torrent file so the default app can open it.
+    private static func openableURL(for torrent: Torrent) -> URL {
+        switch torrent {
+        case .url(let url):
+            return url
+
+        case .base64(let url, let base64):
+            guard let data = Data(base64Encoded: base64) else { return url }
+            let fileURL = FileManager.default.temporaryDirectory.appending(component: url.absoluteString.sha256String + ".torrent")
+            do {
+                try data.write(to: fileURL)
+                return fileURL
+            }
+            catch {
+                return url
+            }
+        }
     }
 }
