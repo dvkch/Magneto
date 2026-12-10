@@ -12,16 +12,15 @@ import Alamofire
 
 // https://trac.transmissionbt.com/browser/trunk/extras/rpc-spec.txt
 // https://github.com/transmission/transmission/blob/1.70/doc/rpc-spec.txt
-final class TransmissionAPI: NSObject {
+final class TransmissionAPI {
 
     // MARK: Init
     static let shared = TransmissionAPI()
 
-    override init() {
+    private init() {
         let configuration = URLSessionConfiguration.default
         configuration.timeoutIntervalForRequest = 10
         configuration.timeoutIntervalForResource = 10
-        super.init()
         session = Alamofire.Session(configuration: configuration, interceptor: self)
     }
 

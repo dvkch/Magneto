@@ -10,20 +10,18 @@ import Foundation
 import Alamofire
 import BrightFutures
 
-class AppAPI: NSObject {
+final class AppAPI {
 
     // MARK: Init
     static let shared = AppAPI()
 
-    override init() {
+    private init() {
         let configuration = URLSessionConfiguration.default
         configuration.timeoutIntervalForRequest = 20
         configuration.timeoutIntervalForResource = 20
         // ignore cache for update management
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         session = Alamofire.Session(configuration: configuration)
-
-        super.init()
     }
 
     // MARK: Properties
