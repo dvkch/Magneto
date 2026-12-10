@@ -17,7 +17,7 @@ struct WebsiteMenu: View {
                     Label {
                         Text(verbatim: kind.title)
                     } icon: {
-                        Image(kind.icon)
+                        kind.icon.forcingSize(platformValue(iOS: nil, macOS: .init(width: 16, height: 16)))
                     }
                     .tag(kind)
                 }

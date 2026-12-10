@@ -27,3 +27,27 @@ private extension Array where Element == ImageResource {
         return self[index % count]
     }
 }
+
+extension ImageResource {
+    @MainActor
+    func forcingSize(_ size: CGSize?) -> Image {
+        guard let size else { return Image(self) }
+
+        let renderer = ImageRenderer(
+            content: Image(self)
+                .resizable()
+                .scaledToFit()
+                .frame(width: size.width, height: size.height)
+        )
+        renderer.scale = 2
+        
+        #if os(macOS)
+        guard let image = renderer.nsImage else { return Image(self) }
+        image.isTemplate = true
+        return Image(nsImage: image)
+        #else
+        guard let image = renderer.uiImage else { return Image(self) }
+        return Image(uiImage: image.withRenderingMode(.alwaysTemplate))
+        #endif
+    }
+}
