@@ -11,11 +11,12 @@ struct ResultsView: View {
     let query: String
     let download: (TorrentSource) -> Void
 
+    @Environment(\.openURL) private var openURL
+
     @State private var preferences = Preferences.shared
     @State private var pages: [[any SearchResult]] = []
     @State private var isLoading = false
     @State private var isResolvingPage = false
-    @State private var openedURL: URL?
     @State private var alert: Alert?
 
     private struct LoadKey: Hashable {
@@ -94,13 +95,6 @@ struct ResultsView: View {
             isLoading = false
             loadNextPage()
         }
-        #if os(iOS)
-        // TODO: safari
-        .fullScreenCover(item: $openedURL) { url in
-            SafariView(url: url)
-                .ignoresSafeArea()
-        }
-        #endif
         .alert($alert)
     }
 
@@ -111,7 +105,7 @@ struct ResultsView: View {
                 isResolvingPage = !result.pageURLAvailable
                 defer { isResolvingPage = false }
                 do throws(AppError) {
-                    openedURL = try await result.pageURL()
+                    openURL(try await result.pageURL())
                 }
                 catch {
                     alert = Alert(title: error.localizedDescription)

@@ -20,23 +20,35 @@ struct MagnetoApp: App {
     @State private var alert: Alert?
 
     var body: some Scene {
+        #if os(macOS)
+        Window("Magneto", id: "main") {
+            content
+        }
+        .windowStyle(.hiddenTitleBar)
+        #else
         WindowGroup {
-            NavigationStack {
-                MainView()
-            }
-            .sheet(item: $challenges.visible) { challenge in
-                ChallengeSheet(challenge: challenge)
-            }
-            .authenticationAlert(authentication)
-            .alert($alert)
-            .task {
-                if await AppAPI.shared.isUpdateAvailable() {
-                    alert = .updateAvailable
-                }
+            content
+        }
+        #endif
+    }
+    
+    private var content: some View {
+        NavigationStack {
+            MainView()
+        }
+        .environment(\.openURL, OpenURLAction { url in
+            // web pages in the in-app browser on iOS; magnets and torrent files go to their default app
+            .systemAction(prefersInApp: url.scheme == "http" || url.scheme == "https")
+        })
+        .sheet(item: $challenges.visible) { challenge in
+            ChallengeSheet(challenge: challenge)
+        }
+        .authenticationAlert(authentication)
+        .alert($alert)
+        .task {
+            if await AppAPI.shared.isUpdateAvailable() {
+                alert = .updateAvailable
             }
         }
-        #if os(macOS)
-        .windowStyle(.hiddenTitleBar)
-        #endif
     }
 }

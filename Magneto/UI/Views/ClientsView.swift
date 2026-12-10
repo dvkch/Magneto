@@ -8,10 +8,11 @@
 import SwiftUI
 
 struct ClientsView: View {
-    @State var preferences: Preferences = .shared
+    @Environment(\.openURL) private var openURL
 
+    @State var preferences: Preferences = .shared
+    
     @State private var sortedClients: [Client] = []
-    @State private var openedClient: Client?
     @State private var editedClient: Client?
     @State private var isDiscovering = false
     @State private var isLoading = false
@@ -24,7 +25,7 @@ struct ClientsView: View {
             Section(S(.clientsSectionClients)) {
                 ForEach(sortedClients) { client in
                     ClientCell(client: client, forcedStatus: nil, disclosureIndex: nil) {
-                        openedClient = client
+                        openURL(client.webURL)
                     }
                     .contextMenu {
                         ForEach(actions(for: client), id: \.title) {
@@ -68,13 +69,6 @@ struct ClientsView: View {
                     .background(.regularMaterial, in: .rect(cornerRadius: 16, style: .continuous))
             }
         }
-        #if os(iOS)
-        .fullScreenCover(item: $openedClient) { client in
-            // TODO: safari
-            SafariView(url: client.webURL)
-                .ignoresSafeArea()
-        }
-        #endif
         .sheet(item: $editedClient) { client in
             NavigationStack {
                 EditClientView(client: client)
