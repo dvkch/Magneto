@@ -58,6 +58,7 @@ struct DiscoverClientsView: View {
                 }
             }
         }
+        .presentationSizing(.form)
         .onAppear {
             discovery.start()
         }

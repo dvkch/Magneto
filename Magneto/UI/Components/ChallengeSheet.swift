@@ -31,6 +31,7 @@ struct ChallengeSheet: View {
                     }
                 }
         }
+        .presentationSizing(.page)
         .interactiveDismissDisabled()
     }
 }

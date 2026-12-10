@@ -67,6 +67,7 @@ struct ClientsView: View {
             NavigationStack {
                 EditClientView(client: client)
             }
+            .presentationSizing(.form)
         }
         .sheet(isPresented: $isDiscovering) {
             DiscoverClientsView()

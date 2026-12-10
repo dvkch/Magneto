@@ -33,6 +33,7 @@ struct EditClientView: View {
             section(for: serverFields)
             section(for: authenticationFields)
         }
+        .formStyle(.grouped)
         .navigationTitle(client.isPersisted ? S(.clientTitleEdit) : S(.clientTitleNew))
         .navigationBarBackButtonHidden()
         .accentNavigationBar()

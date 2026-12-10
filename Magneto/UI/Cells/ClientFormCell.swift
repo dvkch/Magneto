@@ -21,6 +21,8 @@ struct ClientFormCell: View {
                     TextField(field.name, text: binding, prompt: Text(field.placeholder))
                 }
             }
+            .labelsHidden()
+            .textFieldStyle(.plain)
             .multilineTextAlignment(.trailing)
             #if os(iOS)
             .keyboardType(field.keyboardType)
