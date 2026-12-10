@@ -57,13 +57,6 @@ struct MainView: View {
                 WebsiteMenu()
             }, bottomView: {
                 SearchField(text: $query, isFocused: $isSearching, onSubmit: submit)
-                    #if os(macOS)
-                    .task {
-                        // the window has to become key before a field can take the focus
-                        try? await Task.sleep(for: .milliseconds(200))
-                        isSearching = true
-                    }
-                    #endif
             })
         }
         .onChange(of: query) { _, newValue in

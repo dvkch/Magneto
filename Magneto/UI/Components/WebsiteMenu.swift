@@ -10,6 +10,10 @@ import SwiftUI
 struct WebsiteMenu: View {
     @State var preferences: Preferences = .shared
     
+    #if os(macOS)
+    @State private var isFocusable = false
+    #endif
+    
     var body: some View {
         Menu {
             Picker(S(.searchApi), selection: $preferences.searchAPI) {
@@ -29,6 +33,14 @@ struct WebsiteMenu: View {
         .menuStyle(.button)
         .buttonStyle(.glass)
         .buttonBorderShape(platformValue(iOS: .circle, macOS: .capsule))
+        #if os(macOS)
+        .focusable(isFocusable)
+        .task {
+            // not focusable at launch, so the window gives its initial focus to the search field instead
+            try? await Task.sleep(for: .seconds(1))
+            isFocusable = true
+        }
+        #endif
         .accessibilityLabel(S(.searchApi))
     }
 }
