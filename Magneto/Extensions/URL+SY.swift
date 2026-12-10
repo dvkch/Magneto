@@ -2,8 +2,7 @@
 //  URL+SY.swift
 //  Magneto
 //
-//  Created by Stanislas Chevallier on 28/11/2018.
-//  Copyright © 2018 Syan.
+//  Created by syan on 28/11/2018.
 //
 
 import Foundation

@@ -2,8 +2,7 @@
 //  SearchAPITpb.swift
 //  Magneto
 //
-//  Created by Stanislas Chevallier on 29/11/2018.
-//  Copyright © 2018 Syan.
+//  Created by syan on 29/11/2018.
 //
 
 import Foundation

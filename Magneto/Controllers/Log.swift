@@ -3,7 +3,6 @@
 //  Magneto
 //
 //  Created by syan on 06/03/2024.
-//  Copyright © 2024 Syan.
 //
 
 import Foundation

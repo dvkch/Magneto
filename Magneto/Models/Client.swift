@@ -2,8 +2,7 @@
 //  Client.swift
 //  Magneto
 //
-//  Created by Stanislas Chevallier on 03/12/2018.
-//  Copyright © 2018 Syan.
+//  Created by syan on 03/12/2018.
 //
 
 import Foundation
