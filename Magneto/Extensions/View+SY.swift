@@ -87,6 +87,14 @@ extension View {
         self
         #endif
     }
+
+    func toolbarLabelStyle() -> some View {
+        #if os(macOS)
+        labelStyle(.titleOnly)
+        #else
+        labelStyle(.iconOnly)
+        #endif
+    }
 }
 
 extension ToolbarPlacement {

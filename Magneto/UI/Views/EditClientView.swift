@@ -43,7 +43,7 @@ struct EditClientView: View {
                 } label: {
                     Label(S(.actionClose), image: .xmark3)
                 }
-                .labelStyle(.iconOnly)
+                .toolbarLabelStyle()
                 .tint(.textOnAccent)
             }
             ToolbarItem(placement: .confirmationAction) {
@@ -52,7 +52,7 @@ struct EditClientView: View {
                 } label: {
                     Label(S(.actionSave), image: .tick)
                 }
-                .labelStyle(.iconOnly)
+                .toolbarLabelStyle()
                 .tint(.textOnAccent)
             }
         }

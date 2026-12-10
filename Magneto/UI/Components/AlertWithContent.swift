@@ -41,6 +41,7 @@ struct AlertWithContent<Content: View>: View {
                 .buttonStyle(.glass)
                 .buttonBorderShape(.capsule)
                 .controlSize(.large)
+                .keyboardShortcut(.cancelAction)
                 .disabled(!isDismissable)
             }
             .padding(20)

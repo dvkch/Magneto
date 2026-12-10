@@ -48,7 +48,7 @@ struct DiscoverClientsView: View {
                     } label: {
                         Label(S(.actionClose), image: .xmark3)
                     }
-                    .labelStyle(.iconOnly)
+                    .toolbarLabelStyle()
                     .tint(.textOnAccent)
                 }
             }
