@@ -21,6 +21,7 @@ struct DiscoverClientsView: View {
                         ClientCell(client: client, forcedStatus: .online, disclosureIndex: index) {
                             path.append(client)
                         }
+                        .listRowSeparator(platformValue(iOS: .automatic, macOS: index == 0 ? .hidden : .automatic), edges: .top)
                     }
                 }
                 

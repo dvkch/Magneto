@@ -23,10 +23,11 @@ struct ClientsView: View {
     var body: some View {
         List {
             Section(S(.clientsSectionClients)) {
-                ForEach(sortedClients) { client in
+                ForEach(sortedClients.enumerated(), id: \.element.id) { offset, client in
                     ClientCell(client: client, forcedStatus: nil, disclosureIndex: nil) {
                         openURL(client.webURL)
                     }
+                    .listRowSeparator(platformValue(iOS: .automatic, macOS: offset == 0 ? .hidden : .automatic), edges: .top)
                     .contextMenu {
                         ForEach(actions(for: client), id: \.title) {
                             $0.button(forSwipe: false)
@@ -39,7 +40,7 @@ struct ClientsView: View {
                     }
                 }
             }
-            
+
             Section {
                 Button {
                     isDiscovering = true
@@ -48,6 +49,7 @@ struct ClientsView: View {
                         IconView(.network, color: .textAlt, size: 20)
                     }
                 }
+                .buttonStyle(.plain)
             }
         }
         .onAppear() {

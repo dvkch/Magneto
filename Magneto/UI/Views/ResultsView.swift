@@ -40,12 +40,13 @@ struct ResultsView: View {
         List {
             if results.isNotEmpty {
                 Section(S(.clientsSectionResults)) {
-                    ForEach(results, id: \.id) { result in
+                    ForEach(results.enumerated(), id: \.element.id) { offset, result in
                         ResultCell(result: result, query: query) { variant in
                             download(.result(result, variant))
                         } encounteredError: { error in
                             alert = Alert(title: S(.errorTitleCannotLoadResults), error: error)
                         }
+                        .listRowSeparator(platformValue(iOS: .automatic, macOS: offset == 0 ? .hidden : .automatic), edges: .top)
                         .contextMenu {
                             openButton(for: result)
                             shareLink(for: result)

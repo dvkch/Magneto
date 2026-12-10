@@ -46,6 +46,7 @@ struct ClientCell: View {
                 }
             }
         }
+        .buttonStyle(.plain)
         .animation(.default, value: status)
         .onReceive(statusChangedPublisher) { notif in
             let host = HostStatusManager.Host(host: client.host, port: client.portOrDefault)
