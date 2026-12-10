@@ -99,6 +99,8 @@
 	</dict>
 	<key>UILaunchStoryboardName</key>
 	<string>Launch.storyboard</string>
+	<key>LSSupportsOpeningDocumentsInPlace</key>
+	<true/>
 	<key>UIRequiredDeviceCapabilities</key>
 	<array>
 		<string>arm64</string>
