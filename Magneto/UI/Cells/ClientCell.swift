@@ -54,7 +54,7 @@ struct ClientCell: View {
                 Spacer(minLength: 0)
 
                 if let disclosureIndex {
-                    DisclosureView(index: disclosureIndex)
+                    IconView(.chevronRight(index: disclosureIndex), color: .textAlt)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

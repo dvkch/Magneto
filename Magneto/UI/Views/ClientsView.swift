@@ -49,11 +49,7 @@ struct ClientsView: View {
                         Text(S(.clientsCountAdd))
                             .foregroundStyle(.text)
                         Spacer(minLength: 0)
-                        Image(.network)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 20, height: 20)
-                            .foregroundStyle(.textAlt)
+                        IconView(.network, color: .textAlt, size: 20)
                     }
                     .contentShape(.rect)
                 }

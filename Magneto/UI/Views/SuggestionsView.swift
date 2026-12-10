@@ -13,8 +13,6 @@ struct SuggestionsView: View {
     let submit: (String) -> Void
     let dismiss: () -> Void
     
-    @ScaledMetric private var iconSize: CGFloat = Metrics.Search.iconSize.rawValue
-
     var body: some View {
         VStack(spacing: 0) {
             ViewThatFits(in: .vertical) {
@@ -38,13 +36,9 @@ struct SuggestionsView: View {
                     submit(suggestion)
                 } label: {
                     HStack(spacing: Metrics.Search.iconSpacing.rawValue) {
-                        Image(.clockArrowTriangleheadCounterclockwiseRotate90)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: iconSize, height: iconSize)
-                            .foregroundStyle(.secondary)
+                        IconView(.clockArrowTriangleheadCounterclockwiseRotate90, color: .textAlt, size: Metrics.Search.iconSize.rawValue)
                         Text(verbatim: suggestion)
-                            .foregroundStyle(.primary)
+                            .foregroundStyle(.text)
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, Metrics.Search.horizontalPadding.rawValue)

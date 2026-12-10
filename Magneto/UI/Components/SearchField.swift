@@ -16,7 +16,6 @@ struct SearchField: View {
     var onSubmit: (String) -> Void = { _ in }
 
     @Namespace private var glassNamespace
-    @ScaledMetric private var iconSize: CGFloat = Metrics.Search.iconSize.rawValue
     @ScaledMetric private var height: CGFloat = 44
 
     private var showsCloseButton: Bool {
@@ -27,7 +26,7 @@ struct SearchField: View {
         GlassEffectContainer(spacing: 8) {
             HStack(spacing: 8) {
                 HStack(spacing: Metrics.Search.iconSpacing.rawValue) {
-                    icon(.magnifyingglass)
+                    IconView(.magnifyingglass, color: .textOnAccent.opacity(0.7), size: Metrics.Search.iconSize.rawValue)
 
                     TextField(prompt, text: $text)
                         .tint(.textOnAccent)
@@ -46,7 +45,7 @@ struct SearchField: View {
                         text = ""
                         isFocused.wrappedValue = false
                     } label: {
-                        icon(.close(index: 0))
+                        IconView(.close(index: 0), color: .textOnAccent.opacity(0.7), size: Metrics.Search.iconSize.rawValue)
                             .frame(width: height, height: height)
                             .contentShape(.circle)
                     }
@@ -58,13 +57,5 @@ struct SearchField: View {
             }
         }
         .animation(.smooth, value: showsCloseButton)
-    }
-
-    private func icon(_ resource: ImageResource) -> some View {
-        Image(resource)
-            .resizable()
-            .scaledToFit()
-            .frame(width: iconSize, height: iconSize)
-            .foregroundStyle(.textOnAccent.opacity(0.7))
     }
 }

@@ -37,7 +37,7 @@ struct DiscoverClientsView: View {
                                     .font(.footnote)
                             }
                             Spacer(minLength: 0)
-                            DisclosureView(index: discovery.addresses.count)
+                            IconView(.chevronRight(index: discovery.addresses.count), color: .textAlt)
                         }
                         .contentShape(.rect)
                     }

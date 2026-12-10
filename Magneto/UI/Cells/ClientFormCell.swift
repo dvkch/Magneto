@@ -11,8 +11,6 @@ struct ClientFormCell: View {
     let field: Client.FormField
     let binding: Binding<String>
     
-    @ScaledMetric private var iconSize: CGFloat = 20
-    
     var body: some View {
         LabeledContent {
             Group {
@@ -32,11 +30,7 @@ struct ClientFormCell: View {
             Label {
                 Text(field.name)
             } icon: {
-                Image(field.image)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: iconSize, height: iconSize)
-                    .foregroundStyle(.accent)
+                IconView(field.image, color: .accent, size: 20)
             }
         }
     }

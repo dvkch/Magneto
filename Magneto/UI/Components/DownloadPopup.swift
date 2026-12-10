@@ -15,7 +15,6 @@ struct DownloadPopup: View {
     @State private var loadingClientID: String?
     @State private var addedClientIDs: Set<String> = []
     @State private var alert: Alert?
-    @ScaledMetric private var iconSize: CGFloat = 16
 
     private let clients = Preferences.shared.clients.sortedByAvailability
     private let cornerRadius: CGFloat = 32
@@ -102,11 +101,7 @@ struct DownloadPopup: View {
                             .transition(.opacity)
                     }
                     else if addedClientIDs.contains(client.id) {
-                        Image(.tick)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: iconSize, height: iconSize)
-                            .foregroundStyle(.seeder)
+                        IconView(.tick, color: .seeder)
                             .transition(.opacity)
                     }
                 }
