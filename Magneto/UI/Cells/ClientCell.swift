@@ -19,6 +19,14 @@ struct ClientCell: View {
     
     private let statusChangedPublisher = NotificationCenter.default.publisher(for: .hostStatusChanged)
     
+    init(client: Client, forcedStatus: HostStatusManager.HostStatus?, disclosureIndex: Int?, open: @escaping () -> Void) {
+        self.client = client
+        self.forcedStatus = forcedStatus
+        self.disclosureIndex = disclosureIndex
+        self.open = open
+        _status = State(initialValue: HostStatusManager.shared.status(for: .init(host: client.host, port: client.portOrDefault)))
+    }
+    
     var body: some View {
         Button {
             open()
@@ -48,9 +56,6 @@ struct ClientCell: View {
             .contentShape(Rectangle())
         }
         .animation(.default, value: status)
-        .onAppear() {
-            status = HostStatusManager.shared.status(for: .init(host: client.host, port: client.portOrDefault))
-        }
         .onReceive(statusChangedPublisher) { notif in
             let host = HostStatusManager.Host(host: client.host, port: client.portOrDefault)
             guard (notif.object as? HostStatusManager.Host) == host else { return }
