@@ -45,7 +45,7 @@ struct ResultsView: View {
                         ResultCell(result: result, query: query) { variant in
                             download(.result(result, variant))
                         } encounteredError: { error in
-                            alert = Alert(title: S(.errorTitleCannotLoadResults), message: error.localizedDescription)
+                            alert = Alert(title: S(.errorTitleCannotLoadResults), error: error)
                         }
                         .contextMenu {
                             openButton(for: result)
@@ -147,7 +147,7 @@ struct ResultsView: View {
                     Preferences.shared.addHistory(key.query)
                 }
             case .failure(let error):
-                alert = Alert(title: S(.errorTitleCannotLoadResults), message: error.localizedDescription)
+                alert = Alert(title: S(.errorTitleCannotLoadResults), error: error)
             }
         }
     }

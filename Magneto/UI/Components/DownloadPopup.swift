@@ -99,10 +99,7 @@ struct DownloadPopup: View {
                     }
                 }
                 if case .failure(let error) = result {
-                    alert = Alert(
-                        title: S(.errorTitleCannotAddTorrent),
-                        message: (error.isOfflineError ? AppError.clientOffline : error).localizedDescription
-                    )
+                    alert = Alert(title: S(.errorTitleCannotAddTorrent), error: error.isOfflineError ? .clientOffline : error)
                 }
             }
     }

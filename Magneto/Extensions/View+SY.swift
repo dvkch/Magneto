@@ -46,18 +46,25 @@ extension View {
         )
     }
     
-    func alert(_ info: Binding<Alert?>) -> some View {
-        alert(
-            info.wrappedValue?.title ?? "",
+    func alert(_ alert: Binding<Alert?>) -> some View {
+        self.alert(
+            alert.wrappedValue?.title ?? "",
             isPresented: Binding(
-                get: { info.wrappedValue != nil },
-                set: { if !$0 { info.wrappedValue = nil } }
+                get: { alert.wrappedValue != nil },
+                set: { if !$0 { alert.wrappedValue = nil } }
             ),
-            presenting: info.wrappedValue
-        ) { _ in
-            Button(S(.actionClose), role: .cancel) {}
-        } message: { info in
-            if let message = info.message {
+            presenting: alert.wrappedValue
+        ) { item in
+            if let action = item.action {
+                Button(action, role: item.destructive ? .destructive : nil) {
+                    item.completion(true)
+                }
+            }
+            Button(item.dismissTitle, role: .cancel) {
+                item.completion(false)
+            }
+        } message: { item in
+            if let message = item.message {
                 Text(verbatim: message)
             }
         }

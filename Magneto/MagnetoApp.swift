@@ -12,7 +12,7 @@ struct BzzBzzApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
     @State private var challenges = ChallengeCenter.shared
     @State private var authentication = AuthenticationCenter.shared
-    @State private var isUpdateAvailable = false
+    @State private var alert: Alert?
 
     var body: some Scene {
         WindowGroup {
@@ -23,9 +23,11 @@ struct BzzBzzApp: App {
                 ChallengeSheet(challenge: challenge)
             }
             .authenticationAlert(authentication)
-            .updateAlert(isPresented: $isUpdateAvailable)
+            .alert($alert)
             .task {
-                isUpdateAvailable = (try? await AppAPI.shared.isUpdateAvailable().async()) ?? false
+                if (try? await AppAPI.shared.isUpdateAvailable().async()) == true {
+                    alert = .updateAvailable
+                }
             }
             .onAppear {
                 // warmup the keyboard too
