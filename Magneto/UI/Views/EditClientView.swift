@@ -10,6 +10,7 @@ import SwiftUI
 
 struct EditClientView: View {
     let client: Client
+    let onSave: (() -> Void)?
 
     @State private var draft: Client
     @State private var showsErrors = false
@@ -18,13 +19,10 @@ struct EditClientView: View {
     private let serverFields: [Client.FormField] = [.name, .host, .port, .label]
     private let authenticationFields: [Client.FormField] = [.username, .password]
 
-    init(client: Client) {
+    init(client: Client, onSave: (() -> Void)? = nil) {
         self.client = client
+        self.onSave = onSave
         self._draft = State(initialValue: client)
-    }
-
-    private var isCreation: Bool {
-        Preferences.shared.clientWithIdentifier(client.id) == nil
     }
 
     private var hasChanges: Bool {
@@ -36,20 +34,27 @@ struct EditClientView: View {
             section(for: serverFields)
             section(for: authenticationFields)
         }
-        .navigationTitle(isCreation ? S(.clientTitleNew) : S(.clientTitleEdit))
+        .navigationTitle(client.isPersisted ? S(.clientTitleEdit) : S(.clientTitleNew))
         .navigationBarTitleDisplayMode(.inline)
+        .navigationBarBackButtonHidden()
         .accentNavigationBar()
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button(S(.actionCancel)) {
+                Button {
                     dismiss()
+                } label: {
+                    Label(S(.actionClose), image: .xmark3)
                 }
+                .labelStyle(.iconOnly)
                 .tint(.textOnAccent)
             }
             ToolbarItem(placement: .confirmationAction) {
-                Button(S(.actionSave)) {
+                Button {
                     save()
+                } label: {
+                    Label(S(.actionSave), image: .tick)
                 }
+                .labelStyle(.iconOnly)
                 .tint(.textOnAccent)
             }
         }
@@ -100,6 +105,11 @@ struct EditClientView: View {
             return
         }
         Preferences.shared.addClient(draft)
-        dismiss()
+        if let onSave {
+            onSave()
+        }
+        else {
+            dismiss()
+        }
     }
 }

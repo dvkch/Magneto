@@ -41,9 +41,14 @@ struct ClientCell: View {
                             .foregroundStyle(.text)
                             .lineLimit(1)
                     }
-                    Text([client.host, String(client.portOrDefault)].joined(separator: ":"))
-                        .foregroundStyle(.textAlt)
-                        .font(.footnote)
+                    Text(
+                        [
+                            client.host,
+                            client.isPersisted ? String(client.portOrDefault) : client.port.map(String.init)
+                        ].removingNils().joined(separator: ":")
+                    )
+                    .foregroundStyle(.textAlt)
+                    .font(.footnote)
                 }
                 
                 Spacer(minLength: 0)

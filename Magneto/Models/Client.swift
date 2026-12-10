@@ -34,6 +34,10 @@ struct Client: Codable, Hashable, Identifiable {
         copy.id = UUID().uuidString
         return copy
     }
+    
+    var isPersisted: Bool {
+        Preferences.shared.clientWithIdentifier(id) != nil
+    }
 }
 
 extension Client : CustomStringConvertible {

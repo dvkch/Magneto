@@ -15,6 +15,7 @@ struct ClientsView: View {
     @State private var openedClient: Client?
     @State private var editedClient: Client?
     @State private var clientToDelete: Client?
+    @State private var isDiscovering = false
     @State private var isLoading = false
     @State private var alert: Alert?
 
@@ -42,7 +43,7 @@ struct ClientsView: View {
             
             Section {
                 Button {
-                    editedClient = Client(host: "", name: "")
+                    isDiscovering = true
                 } label: {
                     HStack(spacing: 8) {
                         Text(S(.clientsCountAdd))
@@ -85,6 +86,9 @@ struct ClientsView: View {
             NavigationStack {
                 EditClientView(client: client)
             }
+        }
+        .sheet(isPresented: $isDiscovering) {
+            DiscoverClientsView()
         }
         .alert(
             S(.alertClientDeleteTitle),
