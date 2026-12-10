@@ -11,6 +11,7 @@ import Alamofire
 
 // https://trac.transmissionbt.com/browser/trunk/extras/rpc-spec.txt
 // https://github.com/transmission/transmission/blob/1.70/doc/rpc-spec.txt
+@MainActor
 final class TransmissionAPI {
 
     // MARK: Init
@@ -59,7 +60,7 @@ final class TransmissionAPI {
 
     // MARK: API
     func addTorrent(_ torrent: Torrent, to client: Client) -> Future<String?, AppError> {
-        var arguments: [String: Any] = [:]
+        var arguments: Parameters = [:]
         arguments["labels"] = [client.label].removingNils()
 
         switch torrent {
@@ -104,7 +105,7 @@ final class TransmissionAPI {
             "arguments": [
                 "ids": ids,
                 "delete-local-data": false
-            ] as [String : Any]
+            ] as Parameters
         ]
 
         return session
@@ -116,8 +117,20 @@ final class TransmissionAPI {
 
 extension TransmissionAPI: RequestInterceptor {
 
-    func adapt(_ urlRequest: URLRequest, for session: Session, completion: @escaping (Result<URLRequest, Error>) -> Void) {
-        guard let client = urlRequest.client else { return completion(.success(urlRequest)) }
+    nonisolated func adapt(_ urlRequest: URLRequest, for session: Session, completion: @escaping @Sendable (Result<URLRequest, any Error>) -> Void) {
+        Task { @MainActor in
+            completion(.success(self.authenticated(urlRequest)))
+        }
+    }
+
+    nonisolated func retry(_ request: Request, for session: Session, dueTo error: any Error, completion: @escaping @Sendable (RetryResult) -> Void) {
+        Task { @MainActor in
+            self.handleRetry(of: request, completion: completion)
+        }
+    }
+
+    private func authenticated(_ urlRequest: URLRequest) -> URLRequest {
+        guard let client = urlRequest.client else { return urlRequest }
 
         var request = urlRequest
         if let u = client.username, let p = client.password, let base64 = "\(u):\(p)".data(using: .utf8)?.base64EncodedString() {
@@ -126,10 +139,10 @@ extension TransmissionAPI: RequestInterceptor {
         if let sessionID = transmissionSessionIDs[client.id] {
             request.setValue(sessionID, forHTTPHeaderField: "X-Transmission-Session-Id")
         }
-        completion(.success(request))
+        return request
     }
 
-    func retry(_ request: Request, for session: Session, dueTo error: Error, completion: @escaping (RetryResult) -> Void) {
+    private func handleRetry(of request: Request, completion: @escaping @Sendable (RetryResult) -> Void) {
         // the user already declined to authenticate this request: Alamofire asks again when its response handler fails
         if declinedAuthenticationRequests.remove(request.id) != nil {
             completion(.doNotRetry)
@@ -150,24 +163,20 @@ extension TransmissionAPI: RequestInterceptor {
         }
 
         if request.response?.statusCode == 401 {
-            if pendingAuthentications.keys.contains(client.id) {
-                pendingAuthentications[client.id]?.append { result in
-                    if case .doNotRetry = result {
-                        self.declinedAuthenticationRequests.insert(request.id)
-                    }
-                    completion(result)
-                }
-                return
-            }
-
-            pendingAuthentications[client.id] = [{ result in
+            let pendingCompletion: (RetryResult) -> Void = { result in
                 if case .doNotRetry = result {
                     self.declinedAuthenticationRequests.insert(request.id)
                 }
                 completion(result)
-            }]
+            }
 
-            AuthenticationCenter.prompt(for: client) { cancelled in
+            if pendingAuthentications.keys.contains(client.id) {
+                pendingAuthentications[client.id]?.append(pendingCompletion)
+                return
+            }
+            pendingAuthentications[client.id] = [pendingCompletion]
+
+            AuthenticationCenter.shared.prompt(for: client) { cancelled in
                 let completions = self.pendingAuthentications[client.id] ?? []
                 self.pendingAuthentications.removeValue(forKey: client.id)
 

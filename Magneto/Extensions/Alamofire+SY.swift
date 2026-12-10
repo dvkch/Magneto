@@ -10,6 +10,7 @@ import BrightFutures
 import Foundation
 
 extension URLRequest {
+    @MainActor
     var client: Client? {
         guard let requestURL = self.url else { return nil }
         for client in Preferences.shared.clients {

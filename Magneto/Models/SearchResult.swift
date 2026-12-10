@@ -12,7 +12,7 @@ enum Recentness {
     case new, recent, regular
 }
 
-protocol SearchResult: CustomStringConvertible, Decodable, Identifiable {
+protocol SearchResult: CustomStringConvertible, Decodable, Identifiable, Sendable {
     var id: UUID { get }
 
     var name: String    { get }
@@ -62,7 +62,7 @@ extension SearchResult {
     }
 }
 
-protocol SearchResultVariant: CustomStringConvertible, Decodable {
+protocol SearchResultVariant: CustomStringConvertible, Decodable, Sendable {
     var name: String    { get }
     var size: String?   { get }
 

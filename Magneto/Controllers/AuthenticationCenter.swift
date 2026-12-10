@@ -17,13 +17,7 @@ final class AuthenticationCenter {
     var password = ""
     private var completion: ((_ cancelled: Bool) -> Void)?
 
-    nonisolated static func prompt(for client: Client, completion: @escaping (_ cancelled: Bool) -> Void) {
-        Task { @MainActor in
-            shared.show(for: client, completion: completion)
-        }
-    }
-
-    private func show(for client: Client, completion: @escaping (_ cancelled: Bool) -> Void) {
+    func prompt(for client: Client, completion: @escaping (_ cancelled: Bool) -> Void) {
         guard self.client == nil else {
             completion(true)
             return

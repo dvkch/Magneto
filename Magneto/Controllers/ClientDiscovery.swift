@@ -18,14 +18,11 @@ final class ClientDiscovery: NSObject {
     private var hostnamesRevision = 0
     
     @ObservationIgnored private var finder: HostsFinder?
-    @ObservationIgnored private var hostnamesObserver: NSObjectProtocol?
     
     func start() {
         guard finder == nil else { return }
         
-        hostnamesObserver = NotificationCenter.default.addObserver(forName: .hostnameResolverUpdated, object: nil, queue: .main) { [weak self] _ in
-            self?.hostnamesRevision += 1
-        }
+        NotificationCenter.default.addObserver(self, selector: #selector(hostnamesUpdated), name: .hostnameResolverUpdated, object: nil)
         
         let finder = HostsFinder(interfaces: IPv4Interface.availableInterfaces().filter(\.isLocal))
         finder.delegate = self
@@ -36,16 +33,17 @@ final class ClientDiscovery: NSObject {
     func stop() {
         finder?.stop()
         finder = nil
-        if let hostnamesObserver {
-            NotificationCenter.default.removeObserver(hostnamesObserver)
-        }
-        hostnamesObserver = nil
+        NotificationCenter.default.removeObserver(self, name: .hostnameResolverUpdated, object: nil)
     }
     
     func client(for address: IPv4Address) -> Client {
         _ = hostnamesRevision // re-evaluated when a hostname gets resolved
         let host = address.stringRepresentation
         return Client(host: host, name: HostnameResolver.shared.hostname(for: host) ?? host)
+    }
+    
+    @objc private func hostnamesUpdated() {
+        hostnamesRevision += 1
     }
 }
 

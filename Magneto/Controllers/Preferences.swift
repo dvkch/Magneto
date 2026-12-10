@@ -14,8 +14,10 @@ extension NSNotification.Name {
     static let searchAPIChanged = Notification.Name("Preferences.searchAPI")
 }
 
+@MainActor
 @Observable
 final class Preferences {
+
     // MARK: Init
     static let shared = Preferences()
 

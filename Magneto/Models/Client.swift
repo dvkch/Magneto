@@ -34,6 +34,7 @@ struct Client: Codable, Hashable, Identifiable {
         return copy
     }
     
+    @MainActor
     var isPersisted: Bool {
         Preferences.shared.clientWithIdentifier(id) != nil
     }

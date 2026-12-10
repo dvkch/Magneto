@@ -14,7 +14,7 @@ struct Alert {
     let action: String?
     let destructive: Bool
     let dismissTitle: String
-    let completion: (_ confirmed: Bool) -> Void
+    let completion: @MainActor (_ confirmed: Bool) -> Void
 
     init(
         title: String,
@@ -22,7 +22,7 @@ struct Alert {
         action: String? = nil,
         destructive: Bool = false,
         dismissTitle: String = S(.actionClose),
-        completion: @escaping (_ confirmed: Bool) -> Void = { _ in }
+        completion: @escaping @MainActor (_ confirmed: Bool) -> Void = { _ in }
     ) {
         self.title = title
         self.message = message
@@ -39,7 +39,7 @@ struct Alert {
         self.init(title: title, message: error.localizedDescription)
     }
 
-    init(deleteClient client: Client, confirmed: @escaping () -> Void) {
+    init(deleteClient client: Client, confirmed: @escaping @MainActor () -> Void) {
         self.init(
             title: S(.alertClientDeleteTitle),
             message: S(.alertClientDeleteMessage(client.name)),

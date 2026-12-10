@@ -9,7 +9,7 @@ import Foundation
 import Alamofire
 import BrightFutures
 
-final class AppAPI {
+final class AppAPI: Sendable {
 
     // MARK: Init
     static let shared = AppAPI()
@@ -24,7 +24,7 @@ final class AppAPI {
     }
 
     // MARK: Properties
-    private var session: Session
+    private let session: Session
 
     // MARK: Update
     static var updateURL: URL {

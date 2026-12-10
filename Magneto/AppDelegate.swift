@@ -16,9 +16,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
         HostnameResolver.shared.start()
         HostStatusManager.shared.start()
         self.updateObservedHosts()
-        NotificationCenter.default.addObserver(forName: .clientsChanged, object: nil, queue: .main) { _ in
-            self.updateObservedHosts()
-        }
+        NotificationCenter.default.addObserver(self, selector: #selector(clientsChanged), name: .clientsChanged, object: nil)
         NWConnection.askLocalNetworkAccess({ _ in () })
         
         #if DEBUG
@@ -53,6 +51,10 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 }
 
 extension AppDelegate {
+    @objc private func clientsChanged() {
+        updateObservedHosts()
+    }
+
     private func updateObservedHosts() {
         HostStatusManager.shared.hosts = Preferences.shared.clients.map { .init(host: $0.host, port: $0.portOrDefault) }
     }

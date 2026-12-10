@@ -8,7 +8,7 @@
 import Foundation
 import Bencode
 
-enum Torrent {
+enum Torrent: Sendable {
     case url(URL)
     case base64(URL, String)
 }
