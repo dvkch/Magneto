@@ -88,13 +88,7 @@ struct ClientCell: View {
         if kind.isOpenURL {
              nameLabel.text = S(.clientsOpenurlLine1)
              hostLabel.text = S(.clientsOpenurlLine2)
-         
-         nameLabel.text = S(.clientsAddcustomLine1)
-         hostLabel.text = S(.clientsAddcustomLine2)
-
-
-                statusImageView.image = .icon(.openMagnet)?.withTintColor(.seeder, renderingMode: .alwaysOriginal)
-                activityIndicator.stopAnimating()
+             statusImageView.image = .icon(.openMagnet)?.withTintColor(.seeder, renderingMode: .alwaysOriginal)
         }
          */
     }

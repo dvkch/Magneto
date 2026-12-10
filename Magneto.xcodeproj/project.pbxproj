@@ -38,12 +38,7 @@
 		97855F6F30C719EA006B736E /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
-				DataSources/ClientsDataSource.swift,
 				Info.plist,
-				"UI/UIKit VCs/DiscoverClientsVC.swift",
-				"UI/UIKit VCs/DiscoverClientsVC.xib",
-				"UI/UIKit VCs/NavigationController.swift",
-				"UI/UIKit VCs/ViewController.swift",
 			);
 			target = F8986756192A317C00735175 /* Magneto */;
 		};
