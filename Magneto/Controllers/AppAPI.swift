@@ -7,7 +7,6 @@
 
 import Foundation
 import Alamofire
-import BrightFutures
 
 final class AppAPI: Sendable {
 
@@ -42,22 +41,22 @@ final class AppAPI: Sendable {
         }
     }
 
-    private func getLatestBuildNumber() -> Future<Int, AppError> {
-        return session
-            .request(url: "https://ota.syan.me/apps/Magneto.plist")
-            .data()
-            .flatMap {
-                guard let onlinePlist = try? PropertyListDecoder().decode(BundleInfoPlist.self, from: $0) else {
-                    return .init(error: .noAvailableAPI)
-                }
-                return .init(value: onlinePlist.version.value)
-            }
+    private func getLatestBuildNumber() async throws(AppError) -> Int {
+        let data = try await session.fetch(url: "https://ota.syan.me/apps/Magneto.plist").data
+        guard let onlinePlist = try? PropertyListDecoder().decode(BundleInfoPlist.self, from: data) else {
+            throw .noAvailableAPI
+        }
+        return onlinePlist.version.value
     }
 
-    func isUpdateAvailable() -> Future<Bool, AppError> {
-        let currentBuild = Int(Bundle.main.buildVersion) ?? 0
-        return getLatestBuildNumber()
-            .map { $0 > currentBuild }
-            .onFailure { Log.e(.update, "Couldn't download dist plist: \($0)") }
+    func isUpdateAvailable() async -> Bool {
+        do {
+            let currentBuild = Int(Bundle.main.buildVersion) ?? 0
+            return try await getLatestBuildNumber() > currentBuild
+        }
+        catch {
+            Log.e(.update, "Couldn't download dist plist: \(error)")
+            return false
+        }
     }
 }

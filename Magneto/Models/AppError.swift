@@ -8,9 +8,9 @@
 import Foundation
 import Alamofire
 
-enum AppError {
+enum AppError: Error, Sendable {
     case request(_ response: AlamofireDataResponse)
-    case decoding(_ kind: String, _ error: Error?, _ message: String?)
+    case decoding(_ kind: String, _ message: String)
     case cancelled
     case offline
     case noClientsSaved
@@ -33,7 +33,7 @@ extension AppError : LocalizedError {
                 return [apiError.message, apiError.details].compactMap { $0 }.joined(separator: ": ")
             }
             return r.error?.localizedDescription ?? S(.errorRequest)
-        case .decoding(let k, let e, let m):return S(.errorDecoding(k, e?.localizedDescription ?? m ?? ""))
+        case .decoding(let k, let m):       return S(.errorDecoding(k, m))
         case .cancelled:                    return S(.errorCancelled)
         case .offline:                      return S(.errorOffline)
         case .noClientsSaved:               return S(.errorNoClientsSaved)
@@ -53,7 +53,7 @@ extension AppError : LocalizedError {
     var underlyingError: Error? {
         switch self {
         case .request(let r):               return r.error?.underlyingError ?? r.error
-        case .decoding(_, let e, _):        return e
+        case .decoding:                     return nil
         case .cancelled:                    return nil
         case .offline:                      return nil
         case .noClientsSaved:               return nil

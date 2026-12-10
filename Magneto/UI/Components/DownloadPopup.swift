@@ -123,19 +123,22 @@ struct DownloadPopup: View {
             loadingClientID = client.id
         }
 
-        source.get()
-            .flatMap { torrent in TransmissionAPI.shared.addTorrent(torrent, to: client) }
-            .onComplete { result in
+        Task {
+            do throws(AppError) {
+                let torrent = try await source.get().async()
+                try await TransmissionAPI.shared.addTorrent(torrent, to: client)
                 withAnimation(.easeOut(duration: 0.2)) {
                     loadingClientID = nil
-                    if case .success = result {
-                        addedClientIDs.insert(client.id)
-                    }
-                }
-                if case .failure(let error) = result {
-                    alert = Alert(title: S(.errorTitleCannotAddTorrent), error: error.isOfflineError ? .clientOffline : error)
+                    addedClientIDs.insert(client.id)
                 }
             }
+            catch {
+                withAnimation(.easeOut(duration: 0.2)) {
+                    loadingClientID = nil
+                }
+                alert = Alert(title: S(.errorTitleCannotAddTorrent), error: error.isOfflineError ? .clientOffline : error)
+            }
+        }
     }
 
     private func openInOtherApp() {

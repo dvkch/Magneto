@@ -6,7 +6,6 @@
 //
 
 import Foundation
-import BrightFutures
 import Alamofire
 
 // https://trac.transmissionbt.com/browser/trunk/extras/rpc-spec.txt
@@ -59,7 +58,8 @@ final class TransmissionAPI {
     }
 
     // MARK: API
-    func addTorrent(_ torrent: Torrent, to client: Client) -> Future<String?, AppError> {
+    @discardableResult
+    func addTorrent(_ torrent: Torrent, to client: Client) async throws(AppError) -> String {
         var arguments: Parameters = [:]
         arguments["labels"] = [client.label].removingNils()
 
@@ -73,32 +73,31 @@ final class TransmissionAPI {
             "arguments": arguments
         ]
 
-        return session
-            .request(url: client.apiURL, method: HTTPMethod.post, params: parameters, encoding: JSONEncoding(), headers: nil)
-            .codable(type: TransmissionResponse.self)
-            .map { $0.result }
+        return try await session
+            .fetch(url: client.apiURL, method: .post, params: parameters, encoding: JSONEncoding())
+            .decoded(TransmissionResponse.self)
+            .result
     }
 
-    func removeCompletedTorrents(in client: Client) -> Future<Int, AppError> {
-        return self
-            .listEndedTorrents(for: client)
-            .flatMap { ids in self.removeTorrents(ids: ids, from: client) }
+    func removeCompletedTorrents(in client: Client) async throws(AppError) -> Int {
+        let ids = try await listEndedTorrents(for: client)
+        return try await removeTorrents(ids: ids, from: client)
     }
 
-    private func listEndedTorrents(for client: Client) -> Future<[Int], AppError> {
+    private func listEndedTorrents(for client: Client) async throws(AppError) -> [Int] {
         let parameters: Parameters = [
             "method":"torrent-get",
             "arguments": ["fields": ["id", "doneDate", "name"]]
         ]
 
-        return session
-            .request(url: client.apiURL, method: HTTPMethod.post, params: parameters, encoding: JSONEncoding(), headers: nil)
-            .codable(type: TransmissionResponse.self)
-            .map { response in response.items.filter { $0.doneDate > 0 }.map { $0.id } }
+        let response = try await session
+            .fetch(url: client.apiURL, method: .post, params: parameters, encoding: JSONEncoding())
+            .decoded(TransmissionResponse.self)
+        return response.items.filter { $0.doneDate > 0 }.map { $0.id }
     }
 
-    private func removeTorrents(ids: [Int], from client: Client) -> Future<Int, AppError> {
-        guard !ids.isEmpty else { return Future<Int, AppError>(value: 0) }
+    private func removeTorrents(ids: [Int], from client: Client) async throws(AppError) -> Int {
+        guard !ids.isEmpty else { return 0 }
 
         let parameters: Parameters = [
             "method":"torrent-remove",
@@ -108,10 +107,10 @@ final class TransmissionAPI {
             ] as Parameters
         ]
 
-        return session
-            .request(url: client.apiURL, method: HTTPMethod.post, params: parameters, encoding: JSONEncoding(), headers: nil)
-            .codable(type: TransmissionResponse.self)
-            .map { _ in ids.count }
+        _ = try await session
+            .fetch(url: client.apiURL, method: .post, params: parameters, encoding: JSONEncoding())
+            .decoded(TransmissionResponse.self)
+        return ids.count
     }
 }
 

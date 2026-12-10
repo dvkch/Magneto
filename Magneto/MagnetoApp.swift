@@ -25,7 +25,7 @@ struct MagnetoApp: App {
             .authenticationAlert(authentication)
             .alert($alert)
             .task {
-                if (try? await AppAPI.shared.isUpdateAvailable().async()) == true {
+                if await AppAPI.shared.isUpdateAvailable() {
                     alert = .updateAvailable
                 }
             }

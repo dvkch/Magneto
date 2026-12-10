@@ -106,14 +106,15 @@ struct ClientsView: View {
 
     private func removeFinished(in client: Client) {
         isLoading = true
-        TransmissionAPI.shared.removeCompletedTorrents(in: client).onComplete { result in
-            isLoading = false
-            switch result {
-            case .success(let count):
+        Task {
+            defer { isLoading = false }
+            do throws(AppError) {
+                let count = try await TransmissionAPI.shared.removeCompletedTorrents(in: client)
                 if count > 0 {
                     alert = Alert(title: S(.torrentRemoved, count))
                 }
-            case .failure(let error):
+            }
+            catch {
                 alert = Alert(title: error.localizedDescription)
             }
         }

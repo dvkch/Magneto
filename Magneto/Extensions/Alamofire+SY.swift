@@ -25,12 +25,11 @@ extension URLRequest {
     }
 }
 
-struct AlamofireDataResponse: CustomDebugStringConvertible {
+struct AlamofireDataResponse: CustomDebugStringConvertible, Sendable {
     let data: Data
     let error: AFError?
     let request: URLRequest?
     let response: HTTPURLResponse?
-    let metrics: URLSessionTaskMetrics?
 
     var debugDescription: String {
         var parts = [String]()
@@ -57,9 +56,48 @@ struct AlamofireDataResponse: CustomDebugStringConvertible {
         }
         return parts.joined(separator: "\n")
     }
+
+    func decoded<T: Decodable>(_ type: T.Type) throws(AppError) -> T {
+        do {
+            let decoder = JSONDecoder()
+            decoder.dateDecodingStrategy = .formatted(.isoFormatter)
+            return try decoder.decode(T.self, from: data)
+        }
+        catch {
+            Log.e(.searchAPI, "Error decoding response: \(error)")
+            Log.e(.searchAPI, debugDescription)
+            Log.e(.searchAPI, "-----------------")
+            throw .decoding(String(describing: T.self), error.localizedDescription)
+        }
+    }
 }
 
 extension Session {
+    func fetch(
+        url: URLConvertible, method: HTTPMethod = .get,
+        params: Parameters? = nil, encoding: any ParameterEncoding = URLEncoding.default,
+        headers: HTTPHeaders? = nil
+    ) async throws(AppError) -> AlamofireDataResponse {
+        let response = await request(url, method: method, parameters: params, encoding: encoding, headers: headers)
+            .validate()
+            .serializingData(automaticallyCancelling: true)
+            .response
+
+        let r = AlamofireDataResponse(
+            data: response.data ?? Data(),
+            error: response.error,
+            request: response.request,
+            response: response.response
+        )
+        switch response.result {
+        case .success:
+            return r
+        case .failure:
+            throw .request(r)
+        }
+    }
+
+    // TODO: remove once the search side is converted to async
     func request(
         url: URLConvertible, method: HTTPMethod = .get,
         params: Parameters? = nil, encoding: ParameterEncoding = URLEncoding.default,
@@ -73,8 +111,7 @@ extension Session {
                         data: response.data ?? Data(),
                         error: response.error,
                         request: response.request,
-                        response: response.response,
-                        metrics: response.metrics
+                        response: response.response
                     )
                     switch response.result {
                     case .success:
@@ -87,24 +124,19 @@ extension Session {
     }
 }
 
+// TODO: remove once the search side is converted to async
 extension Future where T == AlamofireDataResponse, E == AppError {
     func data() -> Future<Data, E> {
         return map { $0.data }
     }
 
     func codable<U: Decodable>(type: U.Type) -> Future<U, E> {
-        return flatMap { data -> Result<U, E> in
-            do {
-                let decoder = JSONDecoder()
-                decoder.dateDecodingStrategy = .formatted(.isoFormatter)
-                let decoded = try decoder.decode(U.self, from: data.data)
-                return .success(decoded)
+        return flatMap { response -> Result<U, E> in
+            do throws(AppError) {
+                return .success(try response.decoded(U.self))
             }
             catch {
-                Log.e(.searchAPI, "Error decoding response: \(error)")
-                Log.e(.searchAPI, data.debugDescription)
-                Log.e(.searchAPI, "-----------------")
-                return .failure(.decoding(String(describing: U.self), error, nil))
+                return .failure(error)
             }
         }
     }
