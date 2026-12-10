@@ -12,7 +12,6 @@ import os
 class Log {
     enum Tag: String {
         case searchAPI = "SearchAPI"
-        case preferences = "Preferences"
         case update = "Update"
 
         var asOSLog: OSLog {
@@ -29,7 +28,7 @@ class Log {
     }
 
     static func w(_ tag: Tag, _ message: String) {
-        log(level: .debug, tag: tag, message)
+        log(level: .default, tag: tag, message)
     }
 
     static func e(_ tag: Tag, _ message: String) {

@@ -8,7 +8,6 @@
 
 import Foundation
 import BrightFutures
-import UIKit
 
 enum Recentness {
     case new, recent, regular

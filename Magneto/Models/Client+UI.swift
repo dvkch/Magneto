@@ -6,6 +6,7 @@
 //  Copyright © 2018 Syan.
 //
 
+import Foundation
 import UIKit
 
 extension Client {

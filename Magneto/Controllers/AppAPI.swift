@@ -30,7 +30,7 @@ final class AppAPI {
     // MARK: Update
     static var updateURL: URL {
         #if targetEnvironment(macCatalyst)
-        return URL(string: "https://github.com/dvkch/Magneto/releases/")!
+        return URL(string: "https://github.com/dvkch/Magneto/releases/latest/")!
         #else
         return URL(string: "https://ota.syan.me/")!
         #endif
@@ -43,7 +43,7 @@ final class AppAPI {
         }
     }
 
-    func getLatestBuildNumber() -> Future<Int, AppError> {
+    private func getLatestBuildNumber() -> Future<Int, AppError> {
         return session
             .request(url: "https://ota.syan.me/apps/Magneto.plist")
             .data()

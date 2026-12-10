@@ -5,6 +5,7 @@
 //  Created by syan on 08/12/2026.
 //
 
+import Foundation
 import UIKit
 
 struct Alert {

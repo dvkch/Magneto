@@ -749,23 +749,6 @@
         }
       }
     },
-    "error.form" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Please check your informations"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Veuillez vérifier vos informations"
-          }
-        }
-      }
-    },
     "error.form.invalid %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -919,23 +902,6 @@
         }
       }
     },
-    "error.unknown" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unknown error"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Erreur inconnue"
-          }
-        }
-      }
-    },
     "placeholder.search" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -970,19 +936,36 @@
         }
       }
     },
+    "torrent.added" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Added"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ajouté"
+          }
+        }
+      }
+    },
     "torrent.loading" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Loading…"
+            "value" : "Loading"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Chargement …"
+            "value" : "Chargement"
           }
         }
       }
@@ -1034,40 +1017,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun élément fini à supprimer"
-          }
-        }
-      }
-    },
-    "torrent.success" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Success!"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Succès !"
-          }
-        }
-      }
-    },
-    "torrent.success.messagefrom %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Message from %@: "
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Message de %@ : "
           }
         }
       }

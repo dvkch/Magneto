@@ -117,7 +117,7 @@ struct ResultsView: View {
                 }
             }
         } label: {
-            Label(S(.actionOpen), image: .magnifyingglass)
+            Label(S(.actionOpen), image: .macwindow)
         }
     }
 

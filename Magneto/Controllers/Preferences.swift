@@ -6,7 +6,7 @@
 //  Copyright © 2018 Syan.
 //
 
-import UIKit
+import Foundation
 import SYKit
 import Shush
 
@@ -55,10 +55,6 @@ final class Preferences {
     func prevSearches(matching input: String?) -> [String] {
         let filter = input?.lowercased() ?? ""
         return history.filter { $0.matches(filter) }.map(\.search)
-    }
-
-    func clearPrevSearches() {
-        _history.clear()
     }
 
     // MARK: API

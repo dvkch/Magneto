@@ -6,7 +6,7 @@
 //  Copyright © 2018 Syan.
 //
 
-import UIKit
+import Foundation
 
 struct IntMaybeString: Decodable {
     private(set) var value: Int = 0

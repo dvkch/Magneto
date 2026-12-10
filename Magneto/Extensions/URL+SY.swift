@@ -6,7 +6,7 @@
 //  Copyright © 2018 Syan.
 //
 
-import UIKit
+import Foundation
 
 extension URL {
     var magnetName: String? {
