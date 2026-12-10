@@ -24,8 +24,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/dvkch/Disco.git",
       "state" : {
-        "revision" : "eedb27938c34741a9d2b84f35ccfd4e86193107d",
-        "version" : "1.3.0"
+        "revision" : "bd237258a0c9e95ef5f4815966bcf6cee032bbe0",
+        "version" : "1.4.1"
       }
     },
     {
