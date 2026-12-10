@@ -27,38 +27,25 @@ struct ClientCell: View {
         _status = State(initialValue: HostStatusManager.shared.status(for: .init(host: client.host, port: client.portOrDefault)))
     }
     
+    private var address: String {
+        [
+            client.host,
+            client.isPersisted ? String(client.portOrDefault) : client.port.map(String.init)
+        ].removingNils().joined(separator: ":")
+    }
+
     var body: some View {
         Button {
             open()
         } label: {
-            HStack(spacing: 8) {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .center, spacing: 8) {
-                        badge
-                            .frame(width: 16)
-
-                        Text(client.name)
-                            .foregroundStyle(.text)
-                            .lineLimit(1)
-                    }
-                    Text(
-                        [
-                            client.host,
-                            client.isPersisted ? String(client.portOrDefault) : client.port.map(String.init)
-                        ].removingNils().joined(separator: ":")
-                    )
-                    .foregroundStyle(.textAlt)
-                    .font(.footnote)
-                }
-                
-                Spacer(minLength: 0)
-
+            RowLabel(title: client.name, subtitle: address) {
+                badge
+                    .frame(width: 16)
+            } trailing: {
                 if let disclosureIndex {
                     IconView(.chevronRight(index: disclosureIndex), color: .textAlt)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
         }
         .animation(.default, value: status)
         .onReceive(statusChangedPublisher) { notif in

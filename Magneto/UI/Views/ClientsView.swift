@@ -45,13 +45,9 @@ struct ClientsView: View {
                 Button {
                     isDiscovering = true
                 } label: {
-                    HStack(spacing: 8) {
-                        Text(S(.clientsCountAdd))
-                            .foregroundStyle(.text)
-                        Spacer(minLength: 0)
+                    RowLabel(title: S(.clientsCountAdd)) {
                         IconView(.network, color: .textAlt, size: 20)
                     }
-                    .contentShape(.rect)
                 }
             }
         }

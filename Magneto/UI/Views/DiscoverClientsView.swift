@@ -28,18 +28,9 @@ struct DiscoverClientsView: View {
                     Button {
                         path.append(Client(host: "", name: ""))
                     } label: {
-                        HStack(spacing: 8) {
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text(S(.clientsAddcustomLine1))
-                                    .foregroundStyle(.text)
-                                Text(S(.clientsAddcustomLine2))
-                                    .foregroundStyle(.textAlt)
-                                    .font(.footnote)
-                            }
-                            Spacer(minLength: 0)
+                        RowLabel(title: S(.clientsAddcustomLine1), subtitle: S(.clientsAddcustomLine2)) {
                             IconView(.chevronRight(index: discovery.addresses.count), color: .textAlt)
                         }
-                        .contentShape(.rect)
                     }
                 }
             }
