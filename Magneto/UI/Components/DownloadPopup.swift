@@ -17,45 +17,14 @@ struct DownloadPopup: View {
     @State private var alert: Alert?
 
     private let clients = Preferences.shared.clients.sortedByAvailability
-    private let cornerRadius: CGFloat = 32
 
     private var isLoading: Bool {
         loadingClientID != nil
     }
 
     var body: some View {
-        ZStack {
-            Color.black.opacity(0.4)
-                .ignoresSafeArea()
-                .onTapGesture {
-                    if !isLoading {
-                        close()
-                    }
-                }
-
-            VStack(spacing: 16) {
-                Text(verbatim: source.name ?? "")
-                    .font(.headline)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity)
-
-                content
-                
-                Button(action: close) {
-                    Text(S(.actionClose))
-                        .frame(maxWidth: .infinity)
-                }
-                .buttonStyle(.glass)
-                .buttonBorderShape(.capsule)
-                .controlSize(.large)
-                .disabled(isLoading)
-            }
-            .padding(20)
-            .frame(maxWidth: 420)
-            .clipShape(.rect(cornerRadius: cornerRadius, style: .continuous))
-            .glassEffect(.regular, in: .rect(cornerRadius: cornerRadius, style: .continuous))
-            .padding(16)
+        AlertWithContent(title: source.name ?? "", isDismissable: !isLoading, dismiss: close) {
+            content
         }
         .alert($alert)
     }
