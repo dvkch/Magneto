@@ -6,7 +6,11 @@
 //
 
 import Foundation
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 struct Alert {
     let title: String
@@ -61,7 +65,11 @@ struct Alert {
             dismissTitle: S(.actionCancel)
         ) { update in
             if update {
+                #if canImport(UIKit)
                 UIApplication.shared.open(AppAPI.updateURL)
+                #else
+                NSWorkspace.shared.open(AppAPI.updateURL)
+                #endif
             }
         }
     }

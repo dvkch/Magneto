@@ -15,7 +15,6 @@ struct ChallengeSheet: View {
         NavigationStack {
             WebView(challenge.page)
                 .navigationTitle(S(.webkitTitle))
-                .navigationBarTitleDisplayMode(.inline)
                 .accentNavigationBar()
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {

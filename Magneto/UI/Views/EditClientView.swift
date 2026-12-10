@@ -34,7 +34,6 @@ struct EditClientView: View {
             section(for: authenticationFields)
         }
         .navigationTitle(client.isPersisted ? S(.clientTitleEdit) : S(.clientTitleNew))
-        .navigationBarTitleDisplayMode(.inline)
         .navigationBarBackButtonHidden()
         .accentNavigationBar()
         .toolbar {

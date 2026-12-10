@@ -94,10 +94,13 @@ struct ResultsView: View {
             isLoading = false
             loadNextPage()
         }
+        #if os(iOS)
+        // TODO: safari
         .fullScreenCover(item: $openedURL) { url in
             SafariView(url: url)
                 .ignoresSafeArea()
         }
+        #endif
         .alert($alert)
     }
 

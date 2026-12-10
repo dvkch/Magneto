@@ -6,7 +6,11 @@
 //
 
 import Foundation
+#if canImport(UIKit)
 import UIKit
+#else
+import AppKit
+#endif
 
 extension Client {
     enum FormField : CaseIterable {
@@ -45,6 +49,7 @@ extension Client {
             }
         }
 
+#if canImport(UIKit)
         var keyboardType: UIKeyboardType {
             switch self {
             case .name:     return .default
@@ -66,6 +71,18 @@ extension Client {
             case .password: return .password
             }
         }
+#else
+        var textContentType: NSTextContentType? {
+            switch self {
+            case .name:     return nil
+            case .host:     return .URL
+            case .port:     return nil
+            case .label:    return nil
+            case .username: return .username
+            case .password: return .password
+            }
+        }
+#endif
 
         var isSecure: Bool {
             switch self {

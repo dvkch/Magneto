@@ -43,7 +43,6 @@ struct DiscoverClientsView: View {
                 }
             }
             .navigationTitle(S(.discoveryTitle))
-            .navigationBarTitleDisplayMode(.inline)
             .accentNavigationBar()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

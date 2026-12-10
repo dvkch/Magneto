@@ -22,9 +22,11 @@ struct ClientFormCell: View {
                 }
             }
             .multilineTextAlignment(.trailing)
+            #if os(iOS)
             .keyboardType(field.keyboardType)
-            .textContentType(field.textContentType)
             .textInputAutocapitalization(field == .name || field == .label ? .sentences : .never)
+            #endif
+            .textContentType(field.textContentType)
             .autocorrectionDisabled()
         } label: {
             Label {

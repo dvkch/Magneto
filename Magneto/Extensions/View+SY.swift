@@ -71,9 +71,22 @@ extension View {
     }
     
     func accentNavigationBar() -> some View {
-        self
-            .toolbarBackground(.accent, for: .navigationBar)
-            .toolbarBackgroundVisibility(.visible, for: .navigationBar)
-            .toolbarColorScheme(.dark, for: .navigationBar)
+        return self
+            .toolbarBackground(.accent, for: .navBarOrWindowBar)
+            .toolbarBackgroundVisibility(.visible, for: .navBarOrWindowBar)
+            .toolbarColorScheme(.dark, for: .navBarOrWindowBar)
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+    }
+}
+
+extension ToolbarPlacement {
+    static var navBarOrWindowBar: ToolbarPlacement {
+        #if os(macOS)
+        return .windowToolbar
+        #else
+        return .navigationBar
+        #endif
     }
 }

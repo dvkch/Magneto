@@ -9,7 +9,12 @@ import SwiftUI
 
 @main
 struct MagnetoApp: App {
+    #if canImport(UIKit)
     @UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    #else
+    @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
+    #endif
+
     @State private var challenges = ChallengeCenter.shared
     @State private var authentication = AuthenticationCenter.shared
     @State private var alert: Alert?
@@ -30,5 +35,8 @@ struct MagnetoApp: App {
                 }
             }
         }
+        #if os(macOS)
+        .windowStyle(.hiddenTitleBar)
+        #endif
     }
 }

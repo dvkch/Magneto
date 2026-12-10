@@ -27,7 +27,7 @@ final class AppAPI: Sendable {
 
     // MARK: Update
     static var updateURL: URL {
-        #if targetEnvironment(macCatalyst)
+        #if os(macOS)
         return URL(string: "https://github.com/dvkch/Magneto/releases/latest/")!
         #else
         return URL(string: "https://ota.syan.me/")!

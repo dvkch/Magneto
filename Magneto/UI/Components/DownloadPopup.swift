@@ -20,7 +20,7 @@ struct DownloadPopup: View {
     private let clients = Preferences.shared.clients.sortedByAvailability
 
     private static var canOpenInOtherApp: Bool {
-        #if targetEnvironment(macCatalyst)
+        #if os(macOS)
         return true
         #else
         return false

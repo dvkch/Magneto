@@ -46,7 +46,7 @@ struct MainView: View {
             }
             .animation(.easeOut(duration: 0.3), value: suggestions)
         }
-        .toolbar(.hidden, for: .navigationBar)
+        .toolbar(.hidden, for: .navBarOrWindowBar)
         .safeAreaInset(edge: .top, spacing: 0) {
             NavigationBar(title: Bundle.main.localizedName ?? "", buttons: {
                 WebsiteMenu()

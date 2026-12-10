@@ -5,6 +5,7 @@
 //  Created by syan on 08/12/2026.
 //
 
+#if canImport(UIKit)
 import SwiftUI
 import SafariServices
 
@@ -17,3 +18,5 @@ struct SafariView: UIViewControllerRepresentable {
 
     func updateUIViewController(_ uiViewController: SFSafariViewController, context: Context) {}
 }
+
+#endif

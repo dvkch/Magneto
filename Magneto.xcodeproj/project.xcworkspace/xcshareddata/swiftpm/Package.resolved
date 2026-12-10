@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/dvkch/SYKit.git",
       "state" : {
-        "revision" : "0610e95c5c24f2672db15a74fe54dec8dc14dec5",
-        "version" : "0.3.0"
+        "revision" : "fbbe86b81c4a32e3def405c27945fff0e137c658",
+        "version" : "0.4.1"
       }
     }
   ],

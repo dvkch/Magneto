@@ -68,10 +68,13 @@ struct ClientsView: View {
                     .background(.regularMaterial, in: .rect(cornerRadius: 16, style: .continuous))
             }
         }
+        #if os(iOS)
         .fullScreenCover(item: $openedClient) { client in
+            // TODO: safari
             SafariView(url: client.webURL)
                 .ignoresSafeArea()
         }
+        #endif
         .sheet(item: $editedClient) { client in
             NavigationStack {
                 EditClientView(client: client)

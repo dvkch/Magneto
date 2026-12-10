@@ -22,13 +22,18 @@ struct AuthenticationAlert: ViewModifier {
             ) { _ in
                 TextField(S(.clientUsername), text: $authentication.username)
                     .textContentType(.username)
-                    .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
+                    #if os(iOS)
+                    .textInputAutocapitalization(.never)
+                    #endif
+
                 SecureField(S(.clientPassword), text: $authentication.password)
                     .textContentType(.password)
+
                 Button(S(.actionCancel), role: .cancel) {
                     authentication.cancel()
                 }
+
                 Button(S(.actionLogin)) {
                     authentication.login()
                 }
