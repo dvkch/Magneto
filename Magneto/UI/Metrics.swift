@@ -14,3 +14,11 @@ struct Metrics {
         case iconSize = 16
     }
 }
+
+func platformValue<T>(iOS: T, macOS: T) -> T {
+    #if os(macOS)
+    return macOS
+    #else
+    return iOS
+    #endif
+}

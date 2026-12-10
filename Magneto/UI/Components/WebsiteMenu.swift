@@ -12,29 +12,23 @@ struct WebsiteMenu: View {
     
     var body: some View {
         Menu {
-            Section(S(.searchApi)) {
-                Picker(S(.searchApi), selection: $preferences.searchAPI) {
-                    ForEach(SearchAPIKind.allCases, id: \.self) { kind in
-                        Label {
-                            Text(verbatim: kind.title)
-                        } icon: {
-                            Image(kind.icon)
-                        }
-                        .tag(kind)
+            Picker(S(.searchApi), selection: $preferences.searchAPI) {
+                ForEach(SearchAPIKind.allCases, id: \.self) { kind in
+                    Label {
+                        Text(verbatim: kind.title)
+                    } icon: {
+                        Image(kind.icon)
                     }
+                    .tag(kind)
                 }
-                .pickerStyle(.inline)
             }
+            .pickerStyle(.inline)
         } label: {
-            Image(preferences.searchAPI.icon)
-                .resizable()
-                .scaledToFit()
-                .padding(4)
-                .foregroundStyle(.textOnAccent)
-                .frame(width: 32, height: 32)
+            IconView(preferences.searchAPI.icon, color: .textOnAccent, size: platformValue(iOS: 24, macOS: 20))
         }
+        .menuStyle(.button)
         .buttonStyle(.glass)
-        .buttonBorderShape(.circle)
+        .buttonBorderShape(platformValue(iOS: .circle, macOS: .capsule))
         .accessibilityLabel(S(.searchApi))
     }
 }

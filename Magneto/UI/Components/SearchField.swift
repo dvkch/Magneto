@@ -16,7 +16,7 @@ struct SearchField: View {
     var onSubmit: (String) -> Void = { _ in }
 
     @Namespace private var glassNamespace
-    @ScaledMetric private var height: CGFloat = 44
+    @ScaledMetric private var height: CGFloat = platformValue(iOS: 44, macOS: 32)
 
     private var showsCloseButton: Bool {
         isFocused.wrappedValue || !text.isEmpty
@@ -29,6 +29,8 @@ struct SearchField: View {
                     IconView(.magnifyingglass, color: .textOnAccent.opacity(0.7), size: Metrics.Search.iconSize.rawValue)
 
                     TextField(prompt, text: $text)
+                        .textFieldStyle(.plain)
+                        .focusEffectDisabled()
                         .tint(.textOnAccent)
                         .focused(isFocused)
                         .submitLabel(.search)
@@ -45,7 +47,7 @@ struct SearchField: View {
                         text = ""
                         isFocused.wrappedValue = false
                     } label: {
-                        IconView(.close(index: 0), color: .textOnAccent.opacity(0.7), size: Metrics.Search.iconSize.rawValue)
+                        IconView(.close(index: 0), color: .textOnAccent.opacity(0.7), size: platformValue(iOS: 16, macOS: 12))
                             .frame(width: height, height: height)
                             .contentShape(.circle)
                     }
