@@ -25,8 +25,10 @@ struct Action {
 }
 
 extension Action {
-    func button(tinted: Bool) -> some View {
-        Button(role: destructive ? .destructive : nil, action: closure) {
+    func button(forSwipe: Bool) -> some View {
+        // in swipe actions, a destructive role makes SwiftUI animate the row away immediately,
+        // which we don't want when a confirmation follows: the tint already conveys it
+        Button(role: destructive && !forSwipe ? .destructive : nil, action: closure) {
             Label {
                 Text(title)
             } icon: {
@@ -34,7 +36,7 @@ extension Action {
                     .renderingMode(.template)
             }
         }
-        .tint(tinted ? color : nil)
+        .tint(forSwipe ? color : nil)
         .buttonSizing(.fitted)
     }
 }

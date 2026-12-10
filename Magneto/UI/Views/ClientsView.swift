@@ -29,14 +29,32 @@ struct ClientsView: View {
                     }
                     .contextMenu {
                         ForEach(actions(for: client), id: \.title) {
-                            $0.button(tinted: false)
+                            $0.button(forSwipe: false)
                         }
                     }
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         ForEach(actions(for: client).reversed(), id: \.title) {
-                            $0.button(tinted: true).labelStyle(.iconOnly)
+                            $0.button(forSwipe: true).labelStyle(.iconOnly)
                         }
                     }
+                }
+            }
+            
+            Section {
+                Button {
+                    editedClient = Client(host: "", name: "")
+                } label: {
+                    HStack(spacing: 8) {
+                        Text(S(.clientsCountAdd))
+                            .foregroundStyle(.text)
+                        Spacer(minLength: 0)
+                        Image(.network)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 20, height: 20)
+                            .foregroundStyle(.textAlt)
+                    }
+                    .contentShape(.rect)
                 }
             }
         }
@@ -68,7 +86,15 @@ struct ClientsView: View {
                 EditClientView(client: client)
             }
         }
-        .confirmationDialog(S(.alertClientDeleteTitle), item: $clientToDelete, titleVisibility: .visible) { client in
+        .alert(
+            S(.alertClientDeleteTitle),
+            isPresented: Binding(
+                get: { clientToDelete != nil },
+                set: { if !$0 { clientToDelete = nil } }
+            ),
+            presenting: clientToDelete
+        ) { client in
+            Button(S(.actionCancel), role: .cancel) {}
             Button(S(.actionDelete), role: .destructive) {
                 preferences.removeClient(client)
             }

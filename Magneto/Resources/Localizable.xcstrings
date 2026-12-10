@@ -568,13 +568,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Add a client"
+            "value" : "Add a client…"
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ajouter un client"
+            "value" : "Ajouter un client…"
           }
         }
       }
