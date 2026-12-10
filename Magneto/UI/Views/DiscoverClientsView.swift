@@ -26,12 +26,8 @@ struct DiscoverClientsView: View {
                 }
                 
                 Section {
-                    Button {
+                    ButtonRow(title: S(.clientsAddcustomLine1), subtitle: S(.clientsAddcustomLine2), icon: .pencil) {
                         path.append(Client(host: "", name: ""))
-                    } label: {
-                        RowLabel(title: S(.clientsAddcustomLine1), subtitle: S(.clientsAddcustomLine2)) {
-                            IconView(.chevronRight(index: discovery.addresses.count), color: .textAlt)
-                        }
                     }
                 }
             }

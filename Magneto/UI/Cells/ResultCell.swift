@@ -43,22 +43,14 @@ struct ResultCell: View {
                     Button {
                         tapped(variant)
                     } label: {
-                        Group {
-                            if let size = variant.size {
-                                Text("\(variant.name) (\(size))")
-                            }
-                            else {
-                                Text(variant.name)
-                            }
+                        if let size = variant.size {
+                            Text("\(variant.name) (\(size))")
                         }
-                        .padding(.horizontal, 4)
-                        .padding(.vertical, 2)
+                        else {
+                            Text(variant.name)
+                        }
                     }
-                    .buttonStyle(.borderless)
-                    .foregroundStyle(.textAlt)
-                    .font(.footnote)
-                    .background(RoundedRectangle(cornerRadius: 4).stroke(.textAlt, lineWidth: 1))
-                    .padding(1) // keep border visible
+                    .buttonStyle(VariantButtonStyle())
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

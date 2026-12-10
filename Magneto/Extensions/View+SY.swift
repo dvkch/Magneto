@@ -79,6 +79,14 @@ extension View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
     }
+
+    func listRowButtonStyle() -> some View {
+        #if os(macOS)
+        buttonStyle(.plain)
+        #else
+        self
+        #endif
+    }
 }
 
 extension ToolbarPlacement {

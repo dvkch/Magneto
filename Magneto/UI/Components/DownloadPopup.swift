@@ -105,7 +105,7 @@ struct DownloadPopup: View {
             openInOtherApp()
         } label: {
             RowLabel(title: S(.clientsOpenurlLine1), subtitle: S(.clientsOpenurlLine2)) {
-                IconView(.arrowshapeTurnUpRight, color: .seeder)
+                IconView(.arrowshapeTurnUpRight, color: .trafficGreen)
             } trailing: {
                 if isOpeningInOtherApp {
                     LoaderView(.inline(.textAlt))

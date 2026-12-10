@@ -40,16 +40,11 @@ struct ClientsView: View {
                     }
                 }
             }
-
+            
             Section {
-                Button {
+                ButtonRow(title: S(.clientsCountAdd), icon: .network) {
                     isDiscovering = true
-                } label: {
-                    RowLabel(title: S(.clientsCountAdd)) {
-                        IconView(.network, color: .textAlt, size: 20)
-                    }
                 }
-                .buttonStyle(.plain)
             }
         }
         .onAppear() {

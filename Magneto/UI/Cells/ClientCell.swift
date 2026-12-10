@@ -42,11 +42,11 @@ struct ClientCell: View {
                     .frame(width: 16)
             } trailing: {
                 if let disclosureIndex {
-                    IconView(.chevronRight(index: disclosureIndex), color: .textAlt)
+                    IconView(.chevronRight(index: disclosureIndex), color: .textAlt, size: platformValue(iOS: 16, macOS: 12))
                 }
             }
         }
-        .buttonStyle(.plain)
+        .listRowButtonStyle()
         .animation(.default, value: status)
         .onReceive(statusChangedPublisher) { notif in
             let host = HostStatusManager.Host(host: client.host, port: client.portOrDefault)
