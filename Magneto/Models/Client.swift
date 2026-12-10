@@ -6,11 +6,10 @@
 //  Copyright © 2018 Syan.
 //
 
-import UIKit
+import Foundation
 import Disco
 
-// TODO: struct ?
-class Client: Codable, Hashable, Identifiable {
+struct Client: Codable, Hashable, Identifiable {
     private(set) var id: String
     var name: String        = ""
     var host: String        = "127.0.0.1"
@@ -29,30 +28,10 @@ class Client: Codable, Hashable, Identifiable {
         self.name       = name
     }
 
-    private enum CodingKeys: String, CodingKey {
-        case id = "id"
-        case name = "name"
-        case host = "host"
-        case port = "port"
-        case label = "label"
-        case username = "username"
-        case password = "password"
-    }
-
-    static func ==(lhs: Client, rhs: Client) -> Bool {
-        return lhs.id == rhs.id
-    }
-
-    func hash(into hasher: inout Hasher) {
-        hasher.combine(id)
-    }
-
-    func copy(keepID: Bool) -> Self {
-        let data = try! JSONEncoder().encode(self)
-        let copy = try! JSONDecoder().decode(Self.self, from: data)
-        if !keepID {
-            copy.id = UUID().uuidString
-        }
+    /// The same client under a new identity, e.g. to create a new client from a discovered one.
+    func duplicated() -> Client {
+        var copy = self
+        copy.id = UUID().uuidString
         return copy
     }
 }

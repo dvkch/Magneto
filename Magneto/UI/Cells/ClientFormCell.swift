@@ -10,9 +10,7 @@ import SwiftUI
 
 struct ClientFormCell: View {
     let field: Client.FormField
-    let client: Client
-    
-    @Binding private var value: String
+    var value: Binding<String>
     
     @ScaledMetric private var imageSize: CGFloat = 16
     
@@ -29,18 +27,12 @@ struct ClientFormCell: View {
                     .foregroundStyle(.text)
             }
             
-            TextField(text: $value) {
+            TextField(text: value) {
                 Text(field.placeholder)
                     .foregroundStyle(.textAlt)
             }
             .keyboardType(field.keyboardType)
             .textContentType(field.textContentType)
-        }
-        .onAppear() {
-            value = client.stringValue(for: field) ?? ""
-        }
-        .onChange(of: value) { oldValue, newValue in
-            client.setValue(newValue, for: field)
         }
     }
 }

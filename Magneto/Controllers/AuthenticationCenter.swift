@@ -35,7 +35,7 @@ final class AuthenticationCenter {
     }
 
     func login() {
-        guard let client else { return }
+        guard var client else { return }
         client.username = username
         client.password = password
         Preferences.shared.addClient(client)

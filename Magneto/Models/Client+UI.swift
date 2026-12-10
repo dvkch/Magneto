@@ -9,34 +9,6 @@
 import UIKit
 
 extension Client {
-    enum FormError {
-        case missing, invalid, missingIfHas(otherField: FormField)
-
-        func message(for field: FormField) -> String {
-            switch self {
-            case .missing:                      return S(.errorFormMissing(field.name))
-            case .invalid:                      return S(.errorFormInvalid(field.name))
-            case .missingIfHas(let otherField): return S(.errorFormMissingIfHas(field.name, otherField.name))
-            }
-        }
-    }
-
-    var formErrors: [FormField: FormError] {
-        var errors = [FormField: FormError]()
-        if name.isEmpty {
-            errors[.name] = .missing
-        }
-        if host.isEmpty {
-            errors[.host] = .missing
-        }
-        if (password ?? "").isNotEmpty && (username ?? "").isEmpty {
-            errors[.username] = .missingIfHas(otherField: .password)
-        }
-        return errors
-    }
-}
-
-extension Client {
     enum FormField : CaseIterable {
         case name, host, port, label, username, password
 
@@ -98,36 +70,29 @@ extension Client {
 }
 
 extension Client {
-    func stringValue(for field: FormField) -> String? {
-        switch field {
-        case .name:     return name
-        case .host:     return host
-        case .port:     return port.map(String.init)
-        case .label:    return label
-        case .username: return username
-        case .password: return password
+    enum FormError {
+        case missing, invalid, missingIfHas(otherField: FormField)
+
+        func message(for field: FormField) -> String {
+            switch self {
+            case .missing:                      return S(.errorFormMissing(field.name))
+            case .invalid:                      return S(.errorFormInvalid(field.name))
+            case .missingIfHas(let otherField): return S(.errorFormMissingIfHas(field.name, otherField.name))
+            }
         }
     }
 
-    func intValue(for field: FormField) -> Int? {
-        switch field {
-        case .name:     return nil
-        case .host:     return nil
-        case .port:     return port
-        case .label:    return nil
-        case .username: return nil
-        case .password: return nil
+    var formErrors: [FormField: FormError] {
+        var errors = [FormField: FormError]()
+        if name.isEmpty {
+            errors[.name] = .missing
         }
-    }
-
-    func setValue(_ value: Any, for field: FormField) {
-        switch field {
-        case .name:     name = (value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? name
-        case .host:     host = (value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? host
-        case .port:     port = (value as? Int) ?? port
-        case .label:    label = (value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
-        case .username: username = (value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
-        case .password: password = (value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines).nilIfEmpty
+        if host.isEmpty {
+            errors[.host] = .missing
         }
+        if (password ?? "").isNotEmpty && (username ?? "").isEmpty {
+            errors[.username] = .missingIfHas(otherField: .password)
+        }
+        return errors
     }
 }
