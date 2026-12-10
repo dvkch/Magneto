@@ -81,7 +81,7 @@ struct DownloadPopup: View {
                     }
 
                     if loadingClientID == client.id {
-                        ProgressView()
+                        LoaderView(.inline(.textAlt))
                             .accessibilityLabel(S(.torrentLoading))
                             .transition(.opacity)
                     }
@@ -108,7 +108,7 @@ struct DownloadPopup: View {
                 IconView(.arrowshapeTurnUpRight, color: .seeder)
             } trailing: {
                 if isOpeningInOtherApp {
-                    ProgressView()
+                    LoaderView(.inline(.textAlt))
                         .accessibilityLabel(S(.torrentLoading))
                         .transition(.opacity)
                 }

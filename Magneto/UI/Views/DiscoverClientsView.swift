@@ -40,7 +40,7 @@ struct DiscoverClientsView: View {
             .safeAreaInset(edge: .top, spacing: 0) {
                 if !discovery.isFinished {
                     ProgressView(value: discovery.progress)
-                        .tint(.accent)
+                        .progressViewStyle(BarProgressViewStyle())
                 }
             }
             .navigationTitle(S(.discoveryTitle))

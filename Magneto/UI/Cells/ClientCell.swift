@@ -63,9 +63,7 @@ struct ClientCell: View {
             TrafficView(color: displayedStatus == .online ? .trafficGreen : .trafficGrey)
                 .opacity(displayedStatus == .unknown ? 0 : 1)
 
-            ProgressView()
-                .progressViewStyle(.circular)
-                .foregroundStyle(.text)
+            LoaderView(.inline(.text))
                 .opacity(displayedStatus == .unknown ? 1 : 0)
         }
         .animation(.default, value: displayedStatus)

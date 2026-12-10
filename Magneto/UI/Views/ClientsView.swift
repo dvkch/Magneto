@@ -65,10 +65,7 @@ struct ClientsView: View {
         .disabled(isLoading)
         .overlay {
             if isLoading {
-                ProgressView()
-                    .controlSize(.large)
-                    .padding(24)
-                    .background(.regularMaterial, in: .rect(cornerRadius: 16, style: .continuous))
+                LoaderView(.hud)
             }
         }
         .sheet(item: $editedClient) { client in

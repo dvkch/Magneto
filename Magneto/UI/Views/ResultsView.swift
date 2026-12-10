@@ -67,7 +67,7 @@ struct ResultsView: View {
                     }
 
                     if isLoading && !results.isEmpty {
-                        ProgressView()
+                        LoaderView(.inline(.textAlt))
                             .frame(maxWidth: .infinity)
                     }
                 }
@@ -76,7 +76,7 @@ struct ResultsView: View {
         .disabled(isResolvingPage)
         .overlay {
             if isLoading && results.isEmpty {
-                ProgressView()
+                LoaderView(.pagination)
             } else if !isLoading && results.isEmpty {
                 ContentUnavailableView {
                     Label(S(.clientsSectionNoresults(query)), image: .magnifyingglass)
@@ -85,10 +85,7 @@ struct ResultsView: View {
         }
         .overlay {
             if isResolvingPage {
-                ProgressView()
-                    .controlSize(.large)
-                    .padding(24)
-                    .background(.regularMaterial, in: .rect(cornerRadius: 16, style: .continuous))
+                LoaderView(.hud)
             }
         }
         .task(id: loadKey) {

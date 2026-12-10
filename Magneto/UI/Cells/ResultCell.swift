@@ -34,9 +34,7 @@ struct ResultCell: View {
 
                 Spacer(minLength: 0)
 
-                ProgressView()
-                    .progressViewStyle(.circular)
-                    .foregroundStyle(.text)
+                LoaderView(.inline(.text))
                     .opacity(isLoading ? 1 : 0)
             }
 
