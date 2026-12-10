@@ -9,6 +9,7 @@ import SwiftUI
 
 struct SuggestionsView: View {
     let suggestions: [String]
+    var highlighted: String? = nil
     let submit: (String) -> Void
     let dismiss: () -> Void
     
@@ -41,7 +42,8 @@ struct SuggestionsView: View {
                         Spacer(minLength: 0)
                     }
                     .padding(.horizontal, Metrics.Search.horizontalPadding.rawValue)
-                    .padding(.vertical, 12)
+                    .padding(.vertical, 10)
+                    .highlighted(suggestion == highlighted, padding: .init(h: Metrics.Search.horizontalPadding.rawValue / 2, v: 5))
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)

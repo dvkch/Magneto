@@ -10,11 +10,18 @@ import SwiftUI
 struct DiscoverClientsView: View {
     @State private var discovery = ClientDiscovery()
     @State private var path: [Client] = []
+    @State private var selection: Selection?
+    @FocusState private var isListFocused: Bool
     @Environment(\.dismiss) private var dismiss
+
+    private enum Selection: Hashable {
+        case address(String)
+        case custom
+    }
 
     var body: some View {
         NavigationStack(path: $path) {
-            List {
+            List(selection: platformValue(iOS: .constant(nil), macOS: $selection)) {
                 ListSection(S(.discoverySectionFound)) {
                     ForEach(Array(discovery.addresses.enumerated()), id: \.element.stringRepresentation) { index, address in
                         let client = discovery.client(for: address)
@@ -22,6 +29,7 @@ struct DiscoverClientsView: View {
                             path.append(client)
                         }
                         .padding(.vertical, Metrics.Cell.verticalPadding.rawValue)
+                        .tag(Selection.address(address.stringRepresentation))
                     }
                 }
                 
@@ -29,8 +37,26 @@ struct DiscoverClientsView: View {
                     ButtonRow(title: S(.clientsAddcustomLine1), subtitle: S(.clientsAddcustomLine2), icon: .pencil) {
                         path.append(Client(host: "", name: ""))
                     }
+                    .tag(Selection.custom)
                 }
             }
+            #if os(macOS)
+            .focusedSelection($isListFocused, selection: $selection) {
+                discovery.addresses.first.map { .address($0.stringRepresentation) } ?? .custom
+            }
+            .onKeyPress(.return) {
+                switch selection {
+                case .address(let id):
+                    guard let address = discovery.addresses.first(where: { $0.stringRepresentation == id }) else { return .ignored }
+                    path.append(discovery.client(for: address))
+                case .custom:
+                    path.append(Client(host: "", name: ""))
+                case nil:
+                    return .ignored
+                }
+                return .handled
+            }
+            #endif
             .safeAreaPadding(.top, 16)
             .animation(.default, value: discovery.addresses.map(\.stringRepresentation))
             .safeAreaInset(edge: .top, spacing: 0) {

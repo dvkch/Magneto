@@ -14,6 +14,7 @@ struct MainView: View {
     @State private var submittedQuery: String?
     @State private var downloadSource: TorrentSource?
 
+    @State private var highlightedSuggestion: String?
     private var suggestions: [String] {
         isSearching ? preferences.prevSearches(matching: query) : []
     }
@@ -38,7 +39,7 @@ struct MainView: View {
         .overlay(alignment: .top) {
             ZStack(alignment: .top) {
                 if !suggestions.isEmpty {
-                    SuggestionsView(suggestions: suggestions, submit: submit, dismiss: {
+                    SuggestionsView(suggestions: suggestions, highlighted: highlightedSuggestion, submit: submit, dismiss: {
                         isSearching = false
                     })
                     .transition(.move(edge: .top).combined(with: .opacity))
@@ -57,6 +58,22 @@ struct MainView: View {
                 WebsiteMenu()
             }, bottomView: {
                 SearchField(text: $query, isFocused: $isSearching, onSubmit: submit)
+                    #if os(macOS)
+                    .onKeyPress(keys: [.upArrow, .downArrow, .return]) { press in
+                        // arrows move through the suggestions while the focus stays in the field
+                        if press.key == .return {
+                            guard let highlightedSuggestion else { return .ignored }
+                            submit(highlightedSuggestion)
+                            return .handled
+                        }
+                        guard !suggestions.isEmpty else { return .ignored }
+                        highlightedSuggestion = suggestions.element(movingFrom: highlightedSuggestion, by: press.key == .downArrow ? 1 : -1)
+                        return .handled
+                    }
+                    .onChange(of: suggestions) {
+                        highlightedSuggestion = nil
+                    }
+                    #endif
             })
         }
         .onChange(of: query) { _, newValue in

@@ -11,6 +11,7 @@ import Flow
 struct ResultCell: View {
     let result: any SearchResult
     let query: String
+    var activation: UUID? = nil
 
     let tapped: (SearchResultVariant) -> Void
     let encounteredError: (AppError) -> Void
@@ -61,6 +62,12 @@ struct ResultCell: View {
         .contentShape(Rectangle()) // allow tapping anywhere
         .onTapGesture {
             runMainAction()
+        }
+        .onChange(of: activation) { _, newValue in
+            // on macOS, Return on the selected row triggers the main action
+            if newValue != nil {
+                runMainAction()
+            }
         }
         .onAppear() {
             variants = result.variants

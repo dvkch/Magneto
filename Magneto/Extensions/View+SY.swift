@@ -95,6 +95,35 @@ extension View {
         labelStyle(.iconOnly)
         #endif
     }
+    
+    func focusedSelection<Value: Hashable>(_ isFocused: FocusState<Bool>.Binding, selection: Binding<Value?>, first: @escaping () -> Value?) -> some View {
+        // only show a selection while the list has the focus, and start on the first row
+        focused(isFocused)
+            .onChange(of: isFocused.wrappedValue) { _, isFocused in
+                if isFocused {
+                    if selection.wrappedValue == nil {
+                        selection.wrappedValue = first()
+                    }
+                }
+                else {
+                    selection.wrappedValue = nil
+                }
+            }
+    }
+    
+    func highlighted(_ enabled: Bool, padding: EdgeInsets) -> some View {
+        self.background {
+            RoundedRectangle(cornerRadius: 12)
+                .fill(enabled ? Color.textAlt.opacity(0.15) : .clear)
+                .padding(padding)
+        }
+    }
+}
+
+extension EdgeInsets {
+    init(h: CGFloat, v: CGFloat) {
+        self.init(top: v, leading: h, bottom: v, trailing: h)
+    }
 }
 
 extension ToolbarPlacement {

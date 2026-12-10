@@ -18,10 +18,19 @@ struct ResultsView: View {
     @State private var isLoading = false
     @State private var isResolvingPage = false
     @State private var alert: Alert?
+    @State private var selection: UUID?
+    @FocusState private var isListFocused: Bool
+    @State private var activation: Activation?
 
     private struct LoadKey: Hashable {
         let query: String
         let api: SearchAPIKind
+    }
+
+    /// Asks one cell to run its main action; the token makes each request distinct.
+    private struct Activation: Equatable {
+        let resultID: UUID
+        let token = UUID()
     }
 
     private var loadKey: LoadKey {
@@ -37,16 +46,17 @@ struct ResultsView: View {
     }
 
     var body: some View {
-        List {
+        List(selection: platformValue(iOS: .constant(nil), macOS: $selection)) {
             if results.isNotEmpty {
                 ListSection(S(.clientsSectionResults)) {
                     ForEach(results.enumerated(), id: \.element.id) { offset, result in
-                        ResultCell(result: result, query: query) { variant in
+                        ResultCell(result: result, query: query, activation: activation?.resultID == result.id ? activation?.token : nil) { variant in
                             download(.result(result, variant))
                         } encounteredError: { error in
                             alert = Alert(title: S(.errorTitleCannotLoadResults), error: error)
                         }
                         .padding(.vertical, Metrics.Cell.verticalPadding.rawValue)
+                        .tag(result.id)
                         .contextMenu {
                             openButton(for: result)
                             shareLink(for: result)
@@ -74,6 +84,16 @@ struct ResultsView: View {
                 }
             }
         }
+        #if os(macOS)
+        .focusedSelection($isListFocused, selection: $selection) {
+            results.first?.id
+        }
+        .onKeyPress(.return) {
+            guard let selection else { return .ignored }
+            activation = Activation(resultID: selection)
+            return .handled
+        }
+        #endif
         .disabled(isResolvingPage)
         .overlay {
             if isLoading && results.isEmpty {

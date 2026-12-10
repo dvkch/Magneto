@@ -11,11 +11,23 @@ struct DownloadPopup: View {
     let source: TorrentSource
     let close: () -> Void
 
+    @Environment(\.openURL) private var openURL
+
     @State private var loadingClientID: String?
     @State private var addedClientIDs: Set<String> = []
     @State private var isOpeningInOtherApp = false
     @State private var alert: Alert?
-    @Environment(\.openURL) private var openURL
+    @State private var selection: Selection?
+    @FocusState private var isFocused: Bool
+
+    private enum Selection: Hashable {
+        case openInOtherApp
+        case client(String)
+    }
+
+    private var selectableRows: [Selection] {
+        (Self.canOpenInOtherApp ? [.openInOtherApp] : []) + clients.map { .client($0.id) }
+    }
 
     private let clients = Preferences.shared.clients.sortedByAvailability
 
@@ -59,6 +71,26 @@ struct DownloadPopup: View {
             }
             .background(.backAlt, in: .rect(cornerRadius: 20, style: .continuous))
             .clipShape(.rect(cornerRadius: 20, style: .continuous))
+            #if os(macOS)
+            .focusable()
+            .focusEffectDisabled()
+            .focusedSelection($isFocused, selection: $selection) {
+                selectableRows.first
+            }
+            .onKeyPress(keys: [.upArrow, .downArrow, .return]) { press in
+                guard !isLoading else { return .handled }
+                if press.key == .return {
+                    perform(selection)
+                }
+                else {
+                    selection = selectableRows.element(movingFrom: selection, by: press.key == .downArrow ? 1 : -1)
+                }
+                return .handled
+            }
+            .onAppear {
+                isFocused = true
+            }
+            #endif
         }
     }
 
@@ -68,6 +100,7 @@ struct DownloadPopup: View {
                 openInOtherAppRow
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
+                    .highlighted(selection == .openInOtherApp, padding: .init(h: 8, v: 5))
             }
 
             ForEach(clients.enumerated(), id: \.element.id) { offset, client in
@@ -93,6 +126,7 @@ struct DownloadPopup: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.vertical, 10)
+                .highlighted(selection == .client(client.id), padding: .init(h: 8, v: 5))
             }
         }
         .buttonStyle(.plain)
@@ -117,6 +151,19 @@ struct DownloadPopup: View {
     }
 
     // MARK: Actions
+    private func perform(_ selection: Selection?) {
+        switch selection {
+        case .openInOtherApp:
+            openInOtherApp()
+        case .client(let id):
+            if let client = clients.first(where: { $0.id == id }) {
+                add(to: client)
+            }
+        case nil:
+            break
+        }
+    }
+
     private func add(to client: Client) {
         withAnimation(.easeOut(duration: 0.2)) {
             loadingClientID = client.id
