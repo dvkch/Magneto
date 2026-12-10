@@ -9,11 +9,10 @@
 /* Begin PBXBuildFile section */
 		972143DC2BAA2790003424F4 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 972143DB2BAA2790003424F4 /* Alamofire */; };
 		972143DF2BAA279A003424F4 /* BrightFutures in Frameworks */ = {isa = PBXBuildFile; productRef = 972143DE2BAA279A003424F4 /* BrightFutures */; };
-		972143E22BAA27A8003424F4 /* TPKeyboardAvoiding in Frameworks */ = {isa = PBXBuildFile; productRef = 972143E12BAA27A8003424F4 /* TPKeyboardAvoiding */; };
-		972143E52BAA27B5003424F4 /* SYKit in Frameworks */ = {isa = PBXBuildFile; productRef = 972143E42BAA27B5003424F4 /* SYKit */; };
 		972143EB2BAA2A11003424F4 /* Disco in Frameworks */ = {isa = PBXBuildFile; productRef = 972143EA2BAA2A11003424F4 /* Disco */; };
 		9748F2772BF190BD00A2B768 /* Shush in Frameworks */ = {isa = PBXBuildFile; productRef = 9748F2762BF190BD00A2B768 /* Shush */; };
 		9748F27D2BF193F200A2B768 /* Bencode in Frameworks */ = {isa = PBXBuildFile; productRef = 9748F27C2BF193F200A2B768 /* Bencode */; };
+		97726AA330CADF950030ABA1 /* SYKit in Frameworks */ = {isa = PBXBuildFile; productRef = 97726AA230CADF950030ABA1 /* SYKit */; };
 		97DB1CBE30C78185000B2E87 /* Flow in Frameworks */ = {isa = PBXBuildFile; productRef = 97DB1CBD30C78185000B2E87 /* Flow */; };
 /* End PBXBuildFile section */
 
@@ -54,10 +53,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				972143DC2BAA2790003424F4 /* Alamofire in Frameworks */,
-				972143E22BAA27A8003424F4 /* TPKeyboardAvoiding in Frameworks */,
-				972143E52BAA27B5003424F4 /* SYKit in Frameworks */,
 				972143DF2BAA279A003424F4 /* BrightFutures in Frameworks */,
 				97DB1CBE30C78185000B2E87 /* Flow in Frameworks */,
+				97726AA330CADF950030ABA1 /* SYKit in Frameworks */,
 				9748F2772BF190BD00A2B768 /* Shush in Frameworks */,
 				9748F27D2BF193F200A2B768 /* Bencode in Frameworks */,
 				972143EB2BAA2A11003424F4 /* Disco in Frameworks */,
@@ -107,12 +105,11 @@
 			packageProductDependencies = (
 				972143DB2BAA2790003424F4 /* Alamofire */,
 				972143DE2BAA279A003424F4 /* BrightFutures */,
-				972143E12BAA27A8003424F4 /* TPKeyboardAvoiding */,
-				972143E42BAA27B5003424F4 /* SYKit */,
 				972143EA2BAA2A11003424F4 /* Disco */,
 				9748F2762BF190BD00A2B768 /* Shush */,
 				9748F27C2BF193F200A2B768 /* Bencode */,
 				97DB1CBD30C78185000B2E87 /* Flow */,
+				97726AA230CADF950030ABA1 /* SYKit */,
 			);
 			productName = Magneto;
 			productReference = F8986757192A317C00735175 /* Magneto.app */;
@@ -160,12 +157,11 @@
 			packageReferences = (
 				972143DA2BAA2790003424F4 /* XCRemoteSwiftPackageReference "Alamofire" */,
 				972143DD2BAA279A003424F4 /* XCRemoteSwiftPackageReference "BrightFutures" */,
-				972143E02BAA27A8003424F4 /* XCRemoteSwiftPackageReference "TPKeyboardAvoiding" */,
-				972143E32BAA27B5003424F4 /* XCRemoteSwiftPackageReference "SYKit" */,
 				972143E92BAA2A11003424F4 /* XCRemoteSwiftPackageReference "Disco" */,
 				9748F2752BF190BD00A2B768 /* XCRemoteSwiftPackageReference "Shush" */,
 				9748F27B2BF193F200A2B768 /* XCRemoteSwiftPackageReference "Bencode" */,
 				97DB1CBC30C78185000B2E87 /* XCRemoteSwiftPackageReference "SwiftUI-Flow" */,
+				97726AA130CADF950030ABA1 /* XCRemoteSwiftPackageReference "SYKit" */,
 			);
 			productRefGroup = F8986758192A317C00735175 /* Products */;
 			projectDirPath = "";
@@ -447,22 +443,6 @@
 				minimumVersion = 8.2.0;
 			};
 		};
-		972143E02BAA27A8003424F4 /* XCRemoteSwiftPackageReference "TPKeyboardAvoiding" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/michaeltyson/TPKeyboardAvoiding.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.3.5;
-			};
-		};
-		972143E32BAA27B5003424F4 /* XCRemoteSwiftPackageReference "SYKit" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/dvkch/SYKit.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 0.2.20;
-			};
-		};
 		972143E92BAA2A11003424F4 /* XCRemoteSwiftPackageReference "Disco" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/dvkch/Disco.git";
@@ -487,6 +467,14 @@
 				kind = branch;
 			};
 		};
+		97726AA130CADF950030ABA1 /* XCRemoteSwiftPackageReference "SYKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/dvkch/SYKit.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 0.3.0;
+			};
+		};
 		97DB1CBC30C78185000B2E87 /* XCRemoteSwiftPackageReference "SwiftUI-Flow" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/tevelee/SwiftUI-Flow";
@@ -508,16 +496,6 @@
 			package = 972143DD2BAA279A003424F4 /* XCRemoteSwiftPackageReference "BrightFutures" */;
 			productName = BrightFutures;
 		};
-		972143E12BAA27A8003424F4 /* TPKeyboardAvoiding */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 972143E02BAA27A8003424F4 /* XCRemoteSwiftPackageReference "TPKeyboardAvoiding" */;
-			productName = TPKeyboardAvoiding;
-		};
-		972143E42BAA27B5003424F4 /* SYKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 972143E32BAA27B5003424F4 /* XCRemoteSwiftPackageReference "SYKit" */;
-			productName = SYKit;
-		};
 		972143EA2BAA2A11003424F4 /* Disco */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 972143E92BAA2A11003424F4 /* XCRemoteSwiftPackageReference "Disco" */;
@@ -532,6 +510,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 9748F27B2BF193F200A2B768 /* XCRemoteSwiftPackageReference "Bencode" */;
 			productName = Bencode;
+		};
+		97726AA230CADF950030ABA1 /* SYKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 97726AA130CADF950030ABA1 /* XCRemoteSwiftPackageReference "SYKit" */;
+			productName = SYKit;
 		};
 		97DB1CBD30C78185000B2E87 /* Flow */ = {
 			isa = XCSwiftPackageProductDependency;
