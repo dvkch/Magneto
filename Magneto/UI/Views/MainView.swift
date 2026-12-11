@@ -39,9 +39,12 @@ struct MainView: View {
         .overlay(alignment: .top) {
             ZStack(alignment: .top) {
                 if !suggestions.isEmpty {
-                    SuggestionsView(suggestions: suggestions, highlighted: highlightedSuggestion, submit: submit, dismiss: {
-                        isSearching = false
-                    })
+                    SuggestionsView(
+                        suggestions: suggestions,
+                        highlighted: highlightedSuggestion,
+                        submit: { submit($0, searchNow: false) },
+                        dismiss: { isSearching = false }
+                    )
                     .transition(.move(edge: .top).combined(with: .opacity))
                 }
             }
@@ -57,13 +60,13 @@ struct MainView: View {
             NavigationBar(title: Bundle.main.localizedName ?? "", buttons: {
                 WebsiteMenu()
             }, bottomView: {
-                SearchField(text: $query, isFocused: $isSearching, onSubmit: submit)
+                SearchField(text: $query, isFocused: $isSearching, onSubmit: { submit($0, searchNow: true) })
                     #if os(macOS)
                     .onKeyPress(keys: [.upArrow, .downArrow, .return]) { press in
                         // arrows move through the suggestions while the focus stays in the field
                         if press.key == .return {
                             guard let highlightedSuggestion else { return .ignored }
-                            submit(highlightedSuggestion)
+                            submit(highlightedSuggestion, searchNow: false)
                             return .handled
                         }
                         guard !suggestions.isEmpty else { return .ignored }
@@ -110,11 +113,19 @@ struct MainView: View {
         }
     }
 
-    private func submit(_ value: String) {
+    private func submit(_ value: String, searchNow: Bool) {
         let value = value.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !value.isEmpty else { return }
+        
+        let triggerSearch = searchNow || query == value
+
+        // only fill in with the suggestion, let the user change the query instead of automatically searching
         query = value
-        submittedQuery = value
-        isSearching = false
+        
+        if triggerSearch {
+            // user submitted after typing, or tapped a suggestion a second time, let's do the search
+            submittedQuery = value
+            isSearching = false
+        }
     }
 }
